@@ -860,7 +860,7 @@ def get_menu_structure():
     try:
         categories = ModuleCategory.query.filter_by(is_active=True).order_by(ModuleCategory.sort_order).all()
         return [cat.to_dict() for cat in categories]
-    except:
+    except Exception:
         return []
 
 def get_accessible_modules_count(user_subscription="free"):
@@ -882,7 +882,7 @@ def get_accessible_modules_count(user_subscription="free"):
             'accessible': accessible,
             'lead_magnets': lead_magnets
         }
-    except:
+    except Exception:
         return {'total': 0, 'accessible': 0, 'lead_magnets': 0}
 
 @app.context_processor
@@ -1690,14 +1690,14 @@ def module_view(slug):
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
-    
+
     # View count erhöhen
     try:
         module.view_count += 1
         db.session.commit()
-    except:
+    except Exception:
         pass
     
 
@@ -1744,7 +1744,7 @@ def admin_module_preview(module_id):
     try:
         # Lade Modul unabhängig vom Veröffentlichungsstatus (Admin-Vorschau!)
         module = LearningModule.query.get_or_404(module_id)
-    except:
+    except Exception:
         flash('Modul nicht gefunden.', 'error')
         return redirect(url_for('admin_modules'))
     
@@ -1818,7 +1818,7 @@ def upgrade_required(module_slug):
     """Upgrade-Seite für gesperrte Module"""
     try:
         module = LearningModule.query.filter_by(slug=module_slug).first()
-    except:
+    except Exception:
         module = None
     return render_template('upgrade_required.html', module=module)
 
@@ -1929,7 +1929,7 @@ def marktampel_allokation():
     
     try:
         module = LearningModule.query.filter_by(slug=module_slug, is_published=True).first()
-    except:
+    except Exception:
         module = None
     
     # Zugriff prüfen (falls über Modul-System)
@@ -1963,14 +1963,14 @@ def marktampel_allokation():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-            except:
+            except Exception:
                 pass
         
         # View count erhöhen
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -1988,7 +1988,7 @@ def expected_value():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='expected-value').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Expected Value ist Premium Content)
@@ -2022,7 +2022,7 @@ def expected_value():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2030,7 +2030,7 @@ def expected_value():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2050,7 +2050,7 @@ def breakout_trading():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='breakout-trading').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2084,7 +2084,7 @@ def breakout_trading():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2092,7 +2092,7 @@ def breakout_trading():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2112,7 +2112,7 @@ def stop_loss_strategien():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='stop-loss-strategien').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2146,7 +2146,7 @@ def stop_loss_strategien():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2154,7 +2154,7 @@ def stop_loss_strategien():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2174,7 +2174,7 @@ def traders_journey():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='traders-journey').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2208,7 +2208,7 @@ def traders_journey():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2216,7 +2216,7 @@ def traders_journey():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2236,7 +2236,7 @@ def einfluss_geld_beziehung():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='einfluss-geld-beziehung').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2270,7 +2270,7 @@ def einfluss_geld_beziehung():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2278,7 +2278,7 @@ def einfluss_geld_beziehung():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2298,7 +2298,7 @@ def wichtigste_variable_trading():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='wichtigste-variable-trading').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2332,7 +2332,7 @@ def wichtigste_variable_trading():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2340,7 +2340,7 @@ def wichtigste_variable_trading():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2360,7 +2360,7 @@ def breaking_news_trading():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='breaking-news-trading').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2394,7 +2394,7 @@ def breaking_news_trading():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2402,7 +2402,7 @@ def breaking_news_trading():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2425,7 +2425,7 @@ def trading_strategie_typen():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='trading-strategie-typen').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2459,7 +2459,7 @@ def trading_strategie_typen():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2467,7 +2467,7 @@ def trading_strategie_typen():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2487,7 +2487,7 @@ def trading_psychologie_hormone():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='trading-psychologie-hormone').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2521,7 +2521,7 @@ def trading_psychologie_hormone():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2529,7 +2529,7 @@ def trading_psychologie_hormone():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2549,7 +2549,7 @@ def makrobasierte_marktampel():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='makrobasierte-marktampel').first()
-    except:
+    except Exception:
         pass
     
     # Zugriff prüfen (Premium Content)
@@ -2583,7 +2583,7 @@ def makrobasierte_marktampel():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2591,7 +2591,7 @@ def makrobasierte_marktampel():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2650,7 +2650,7 @@ def vcp_pattern():
     # Modul aus Datenbank laden
     try:
         module = LearningModule.query.filter_by(slug=module_slug, is_published=True).first()
-    except:
+    except Exception:
         module = None
     
     # Zugriff prüfen (Elite Content)
@@ -2684,7 +2684,7 @@ def vcp_pattern():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2692,7 +2692,7 @@ def vcp_pattern():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2728,7 +2728,7 @@ def bouncy_ball_setup():
     # Versuche Modul aus Datenbank zu laden
     try:
         module = LearningModule.query.filter_by(slug='bouncy-ball-setup', is_published=True).first()
-    except:
+    except Exception:
         module = None
     
     # Progress tracking für eingeloggte User
@@ -2743,7 +2743,7 @@ def bouncy_ball_setup():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2751,7 +2751,7 @@ def bouncy_ball_setup():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2774,7 +2774,7 @@ def boersencrash_maerz_2025():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='boersencrash-maerz-2025').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -2815,7 +2815,7 @@ def boersencrash_maerz_2025():
             else:
                 progress.last_accessed = datetime.utcnow()
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen (nur für echte DB-Module)
@@ -2825,7 +2825,7 @@ def boersencrash_maerz_2025():
             if real_module:
                 real_module.view_count += 1
                 db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -2843,7 +2843,7 @@ def playbook():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='playbook').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -2886,7 +2886,7 @@ def playbook():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -2894,7 +2894,7 @@ def playbook():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3012,7 +3012,7 @@ def position_sizing_kelly():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='kelly-kriterium').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3040,7 +3040,7 @@ def position_sizing_kelly():
         if hasattr(module, 'view_count'):
             module.view_count += 1
             db.session.commit()
-    except:
+    except Exception:
         pass
     
     # Navigation-Daten ermitteln
@@ -3058,7 +3058,7 @@ def trading_playbook_system_iii():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='trading-playbook-system-iii').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3103,7 +3103,7 @@ def trading_playbook_system_iii():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -3111,7 +3111,7 @@ def trading_playbook_system_iii():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3129,7 +3129,7 @@ def trading_playbook_masterclass():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='trading-playbook-masterclass').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3173,7 +3173,7 @@ def trading_playbook_masterclass():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -3181,7 +3181,7 @@ def trading_playbook_masterclass():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3199,7 +3199,7 @@ def bridgewater_quadranten():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='bridgewater-quadranten').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3240,7 +3240,7 @@ def bridgewater_quadranten():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -3248,7 +3248,7 @@ def bridgewater_quadranten():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3266,7 +3266,7 @@ def tirone_quadrant_lines():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='tirone-quadrant-lines').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3307,7 +3307,7 @@ def tirone_quadrant_lines():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -3315,7 +3315,7 @@ def tirone_quadrant_lines():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3335,7 +3335,7 @@ def s_kurven_lifecycle():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='s-kurven-lifecycle').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3383,7 +3383,7 @@ def s_kurven_lifecycle():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -3391,7 +3391,7 @@ def s_kurven_lifecycle():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3409,7 +3409,7 @@ def position_sizing_abcd_calculator():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='position-sizing-abcd-calculator').first()
-    except:
+    except Exception:
         pass
     
     # Falls kein Modul in DB, erstelle ein temporäres für Template-Kompatibilität
@@ -3450,7 +3450,7 @@ def position_sizing_abcd_calculator():
                 else:
                     progress.last_accessed = datetime.utcnow()
                     db.session.commit()
-        except:
+        except Exception:
             pass
     
     # View count erhöhen
@@ -3458,7 +3458,7 @@ def position_sizing_abcd_calculator():
         try:
             module.view_count += 1
             db.session.commit()
-        except:
+        except Exception:
             pass
     
     # Navigation-Daten ermitteln
@@ -3772,7 +3772,7 @@ def poker_cards_comparison():
     module = None
     try:
         module = LearningModule.query.filter_by(slug='poker-cards-comparison').first()
-    except:
+    except Exception:
         pass
     
     # Navigation-Daten ermitteln
@@ -3903,8 +3903,8 @@ def admin_modules():
         
         # Alle Kategorien mit Unterkategorien laden
         categories = ModuleCategory.query.order_by(ModuleCategory.sort_order).all()
-        
-    except:
+
+    except Exception:
         modules = []
         categories = []
     
@@ -5106,7 +5106,7 @@ def api_modules_search():
                     'category': module.category.name if module.category else '',
                     'url': url_for('module_view', slug=module.slug)
                 })
-    except:
+    except Exception:
         results = []
     
     return jsonify({'modules': results})
@@ -6070,7 +6070,7 @@ def not_found_error(error):
 def internal_error(error):
     try:
         db.session.rollback()
-    except:
+    except Exception:
         pass
     return render_template('errors/500.html'), 500
 
