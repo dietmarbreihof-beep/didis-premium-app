@@ -1,0 +1,2292 @@
+{% extends "base.html" %}
+
+{% block title %}SOS-REBL Rocket Man - Swing Trading Strategie{% endblock %}
+
+{% block content %}
+<div class="sos-rebl-wrapper">
+<style>
+    .sos-rebl-wrapper {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f7f7f7;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
+
+    .sos-rebl-wrapper * {
+        box-sizing: border-box;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.8em;
+        margin: 0 0 20px 0;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .hero-section .subtitle {
+        font-size: 1.4em;
+        margin-bottom: 30px;
+        opacity: 0.95;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-size: 0.95em;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-number {
+        font-size: 2.5em;
+        font-weight: 800;
+        color: #f4e97b;
+        margin: 0;
+    }
+
+    .stat-label {
+        font-size: 0.95em;
+        margin-top: 5px;
+        opacity: 0.9;
+    }
+
+    /* Content Container */
+    .content-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Progress Tracker */
+    .progress-tracker {
+        background: white;
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .progress-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: conic-gradient(#daa520 var(--progress, 0%), #e0e0e0 0%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .progress-circle::before {
+        content: '';
+        width: 55px;
+        height: 55px;
+        background: white;
+        border-radius: 50%;
+        position: absolute;
+    }
+
+    .progress-text {
+        position: relative;
+        font-weight: 800;
+        font-size: 1.1em;
+        color: #1a1a1a;
+    }
+
+    .progress-info h3 {
+        margin: 0 0 5px 0;
+        color: #1a1a1a;
+        font-size: 1.2em;
+    }
+
+    .progress-info p {
+        margin: 0;
+        color: #666;
+        font-size: 0.95em;
+    }
+
+    /* Section Cards */
+    .section-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #daa520;
+        transition: all 0.3s ease;
+    }
+
+    .section-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        margin-bottom: 0;
+    }
+
+    .section-header h2 {
+        color: #1a1a1a;
+        font-size: 1.8em;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .section-toggle {
+        font-size: 1.5em;
+        color: #b8860b;
+        transition: transform 0.3s ease;
+    }
+
+    .section-toggle.expanded {
+        transform: rotate(90deg);
+    }
+
+    .section-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease, padding 0.3s ease;
+        padding: 0;
+    }
+
+    .section-content.expanded {
+        max-height: 8000px;
+        padding: 30px 0 0 0;
+    }
+
+    .section-card h3 {
+        color: #2d2d2d;
+        font-size: 1.4em;
+        margin: 30px 0 15px 0;
+        border-bottom: 2px solid #daa520;
+        padding-bottom: 10px;
+    }
+
+    .section-card p {
+        line-height: 1.8;
+        color: #333;
+        font-size: 1.05em;
+    }
+
+    /* Highlight Boxes */
+    .highlight-box {
+        background: linear-gradient(135deg, rgba(244, 233, 123, 0.3) 0%, rgba(218, 165, 32, 0.2) 100%);
+        border-left: 4px solid #b8860b;
+        border-radius: 8px;
+        padding: 20px 25px;
+        margin: 25px 0;
+    }
+
+    .highlight-box strong {
+        font-size: 1.15em;
+        display: block;
+        margin-bottom: 10px;
+        color: #1a1a1a;
+    }
+
+    .warning-box {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-left: 4px solid #d69e2e;
+        border-radius: 8px;
+        padding: 20px 25px;
+        margin: 25px 0;
+    }
+
+    .success-box {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        border-left: 4px solid #38a169;
+        border-radius: 8px;
+        padding: 20px 25px;
+        margin: 25px 0;
+    }
+
+    .danger-box {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        border-left: 4px solid #e53e3e;
+        border-radius: 8px;
+        padding: 20px 25px;
+        margin: 25px 0;
+    }
+
+    /* Quote Box */
+    .quote-box {
+        background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+        border-radius: 12px;
+        padding: 30px;
+        margin: 30px 0;
+        color: white;
+        position: relative;
+    }
+
+    .quote-box::before {
+        content: '"';
+        font-size: 5em;
+        color: #daa520;
+        position: absolute;
+        top: 10px;
+        left: 20px;
+        opacity: 0.5;
+        font-family: Georgia, serif;
+        line-height: 1;
+    }
+
+    .quote-box blockquote {
+        margin: 0;
+        padding-left: 40px;
+        font-size: 1.2em;
+        font-style: italic;
+        line-height: 1.7;
+    }
+
+    .quote-box cite {
+        display: block;
+        margin-top: 15px;
+        padding-left: 40px;
+        color: #daa520;
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    /* Card Carousel */
+    .card-carousel {
+        position: relative;
+        margin: 30px 0;
+        overflow: hidden;
+    }
+
+    .carousel-container {
+        display: flex;
+        transition: transform 0.4s ease;
+    }
+
+    .carousel-slide {
+        min-width: 100%;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    .carousel-nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .carousel-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 2px solid #daa520;
+        background: white;
+        color: #daa520;
+        font-size: 1.5em;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .carousel-btn:hover {
+        background: #daa520;
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .carousel-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .carousel-dots {
+        display: flex;
+        gap: 8px;
+    }
+
+    .carousel-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .carousel-dot.active {
+        background: #daa520;
+        transform: scale(1.2);
+    }
+
+    .carousel-counter {
+        font-size: 0.95em;
+        color: #666;
+        font-weight: 600;
+    }
+
+    /* Concept Card (inside carousel) */
+    .concept-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        min-height: 200px;
+    }
+
+    .concept-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+    }
+
+    .concept-card.re::before { background: #38a169; }
+    .concept-card.bl::before { background: #e53e3e; }
+    .concept-card.quality::before { background: #daa520; }
+    .concept-card.weather::before { background: #3182ce; }
+
+    .concept-card h4 {
+        margin: 0 0 15px 0;
+        font-size: 1.4em;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .concept-card p {
+        margin: 0 0 10px 0;
+        font-size: 1.05em;
+        color: #444;
+        line-height: 1.7;
+    }
+
+    .concept-card .action-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.95em;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+
+    .action-badge.pass { background: #d4edda; color: #155724; }
+    .action-badge.fail { background: #f8d7da; color: #721c24; }
+    .action-badge.info { background: #e8eaf6; color: #283593; }
+
+    /* Comparison Table */
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 30px 0;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .comparison-table th {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        color: white;
+        padding: 15px 20px;
+        text-align: left;
+        font-weight: 700;
+    }
+
+    .comparison-table td {
+        padding: 15px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        color: #333;
+    }
+
+    .comparison-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .comparison-table tr:hover td {
+        background: rgba(218, 165, 32, 0.05);
+    }
+
+    /* Synthesis Box */
+    .synthesis-box {
+        background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%);
+        border-radius: 12px;
+        padding: 30px;
+        margin: 30px 0;
+        color: white;
+    }
+
+    .synthesis-box h4 {
+        color: #f4e97b;
+        margin: 0 0 15px 0;
+        font-size: 1.3em;
+    }
+
+    .synthesis-box ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .synthesis-box li {
+        margin: 10px 0;
+        line-height: 1.6;
+    }
+
+    /* Checklist */
+    .checklist {
+        background: white;
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin: 30px 0;
+        border: 2px solid #daa520;
+    }
+
+    .checklist h4 {
+        margin: 0 0 20px 0;
+        color: #1a1a1a;
+        font-size: 1.2em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .checklist-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .checklist-item:last-child {
+        border-bottom: none;
+    }
+
+    .checklist-item input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+        accent-color: #daa520;
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .checklist-item label {
+        cursor: pointer;
+        font-size: 1em;
+        color: #333;
+        line-height: 1.5;
+    }
+
+    /* Checklist Progress Counter */
+    .checklist-progress {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 0;
+        margin-top: 10px;
+        border-top: 2px solid #daa520;
+    }
+
+    .checklist-counter {
+        font-size: 1.3em;
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+
+    .rocket-animation {
+        font-size: 2em;
+        transition: all 0.5s ease;
+        opacity: 0.3;
+    }
+
+    .rocket-animation.launch {
+        opacity: 1;
+        animation: rocketLaunch 1.5s ease-in-out;
+    }
+
+    @keyframes rocketLaunch {
+        0% { transform: translateY(0) scale(1); }
+        30% { transform: translateY(-10px) scale(1.2); }
+        60% { transform: translateY(-30px) scale(1.5); }
+        80% { transform: translateY(-60px) scale(1.8); opacity: 1; }
+        100% { transform: translateY(-100px) scale(2); opacity: 0; }
+    }
+
+    /* Quiz Section */
+    .quiz-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #daa520;
+    }
+
+    .quiz-container h4 {
+        margin: 0 0 25px 0;
+        color: #1a1a1a;
+        font-size: 1.3em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quiz-question {
+        margin-bottom: 25px;
+    }
+
+    .quiz-question p {
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #1a1a1a;
+    }
+
+    .quiz-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .quiz-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .quiz-option:hover {
+        border-color: #daa520;
+        transform: translateX(5px);
+    }
+
+    .quiz-option input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #daa520;
+    }
+
+    .quiz-option.correct {
+        background: #d4edda;
+        border-color: #38a169;
+    }
+
+    .quiz-option.incorrect {
+        background: #f8d7da;
+        border-color: #e53e3e;
+    }
+
+    .quiz-feedback {
+        margin-top: 20px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .quiz-feedback.show {
+        display: block;
+    }
+
+    .quiz-feedback.success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .quiz-feedback.error {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .quiz-btn {
+        background: linear-gradient(135deg, #daa520 0%, #b8860b 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+    }
+
+    .quiz-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(184, 134, 11, 0.4);
+    }
+
+    /* Key Takeaways */
+    .key-takeaways {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        border-radius: 12px;
+        padding: 40px;
+        margin: 40px 0;
+        color: white;
+    }
+
+    .key-takeaways h3 {
+        color: #f4e97b;
+        margin: 0 0 25px 0;
+        font-size: 1.5em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: none;
+    }
+
+    .takeaway-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .takeaway-item {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .takeaway-item h4 {
+        color: #daa520;
+        margin: 0 0 10px 0;
+        font-size: 1.1em;
+    }
+
+    .takeaway-item p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.6;
+        font-size: 0.95em;
+    }
+
+    /* Next Section Button */
+    .next-section-btn {
+        background: linear-gradient(135deg, #daa520 0%, #b8860b 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1em;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .next-section-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 30px rgba(184, 134, 11, 0.4);
+    }
+
+    .next-section-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Weather Cards */
+    .weather-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin: 30px 0;
+    }
+
+    .weather-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .weather-card:hover {
+        border-color: #daa520;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .weather-card .weather-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+    }
+
+    .weather-card h4 {
+        margin: 0 0 10px 0;
+        color: #1a1a1a;
+        font-size: 1.2em;
+    }
+
+    .weather-card p {
+        margin: 0;
+        color: #666;
+        line-height: 1.6;
+    }
+
+    /* Decision Buttons */
+    .scenario-decision {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin: 20px 0;
+    }
+
+    .decision-btn {
+        padding: 15px 30px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1em;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid;
+    }
+
+    .decision-btn.trade {
+        background: #d4edda;
+        border-color: #38a169;
+        color: #155724;
+    }
+
+    .decision-btn.trade:hover {
+        background: #38a169;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .decision-btn.no-trade {
+        background: #f8d7da;
+        border-color: #e53e3e;
+        color: #721c24;
+    }
+
+    .decision-btn.no-trade:hover {
+        background: #e53e3e;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .scenario-feedback {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-top: 15px;
+        display: none;
+        font-weight: 600;
+    }
+
+    .scenario-feedback.show {
+        display: block;
+    }
+
+    .scenario-feedback.correct {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .scenario-feedback.wrong {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    /* Interactive Widgets */
+    .widget-box {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #daa520;
+    }
+
+    .widget-box h4 {
+        margin: 0 0 20px 0;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .widget-input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .widget-input-grid label {
+        font-weight: 600;
+        color: #333;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .widget-input-grid input,
+    .widget-input-grid select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1.1em;
+    }
+
+    .result-box {
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 1.1em;
+        transition: all 0.3s ease;
+    }
+
+    .result-box.success {
+        background: #d4edda;
+        border: 2px solid #38a169;
+        color: #155724;
+    }
+
+    .result-box.danger {
+        background: #f8d7da;
+        border: 2px solid #e53e3e;
+        color: #721c24;
+    }
+
+    .result-box.neutral {
+        background: #e2e8f0;
+        border: 2px solid #718096;
+        color: #2d3748;
+    }
+
+    /* Fuel Leak Detector */
+    .fuel-detector {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 20px 0;
+    }
+
+    .fuel-day {
+        text-align: center;
+        padding: 15px;
+        background: #f7f7f7;
+        border-radius: 12px;
+        border: 2px solid #e0e0e0;
+        min-width: 80px;
+        transition: all 0.3s ease;
+    }
+
+    .fuel-day.checked {
+        border-color: #e53e3e;
+        background: #f8d7da;
+    }
+
+    .fuel-day label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 0.9em;
+    }
+
+    .fuel-day input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        accent-color: #e53e3e;
+        cursor: pointer;
+    }
+
+    /* SVG Candlestick */
+    .candle-container {
+        background: #1a1a1a;
+        border-radius: 12px;
+        padding: 30px;
+        margin: 30px 0;
+        text-align: center;
+    }
+
+    .candle-svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Formula Box */
+    .formula-box {
+        background: #1a1a1a;
+        color: #f4e97b;
+        font-family: 'Courier New', monospace;
+        font-size: 1.4em;
+        text-align: center;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        letter-spacing: 1px;
+    }
+
+    /* Scenario Card */
+    .scenario-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        border: 2px solid #e0e0e0;
+        min-height: 200px;
+    }
+
+    .scenario-card h4 {
+        margin: 0 0 15px 0;
+        font-size: 1.3em;
+        color: #1a1a1a;
+    }
+
+    .scenario-card .scenario-details {
+        background: #f7f7f7;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+
+    .scenario-card .scenario-details li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 60px 15px;
+        }
+
+        .hero-section h1 {
+            font-size: 2em;
+        }
+
+        .hero-section .subtitle {
+            font-size: 1.1em;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stat-number {
+            font-size: 2em;
+        }
+
+        .section-card {
+            padding: 25px;
+        }
+
+        .section-header h2 {
+            font-size: 1.4em;
+        }
+
+        .progress-tracker {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .carousel-nav {
+            gap: 10px;
+        }
+
+        .carousel-btn {
+            width: 44px;
+            height: 44px;
+            font-size: 1.2em;
+        }
+
+        .carousel-counter {
+            font-size: 0.85em;
+        }
+
+        .concept-card {
+            padding: 20px;
+            min-height: 180px;
+        }
+
+        .concept-card h4 {
+            font-size: 1.2em;
+        }
+
+        .weather-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .comparison-table {
+            font-size: 0.9em;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 10px 12px;
+        }
+
+        .takeaway-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .key-takeaways {
+            padding: 25px;
+        }
+
+        .scenario-decision {
+            flex-direction: column;
+        }
+
+        .decision-btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        .fuel-detector {
+            gap: 8px;
+        }
+
+        .fuel-day {
+            min-width: 60px;
+            padding: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-section h1 {
+            font-size: 1.7em;
+        }
+
+        .section-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-badge">
+        🚀 Swing Trading Masterclass
+    </div>
+    <h1>SOS-REBL<br>Rocket Man</h1>
+    <p class="subtitle">Die visuelle Pattern-Recognition-Strategie für präzise Swing-Trade-Entries</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <p class="stat-number">5</p>
+            <p class="stat-label">Filter-Schritte</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-number">95%</p>
+            <p class="stat-label">Ideen verwerfen</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-number">4</p>
+            <p class="stat-label">Tage Rückblick</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-number">8</p>
+            <p class="stat-label">Checklisten-Punkte</p>
+        </div>
+    </div>
+</section>
+
+<div class="content-container">
+    <!-- Progress Tracker -->
+    <div class="progress-tracker">
+        <div class="progress-circle" style="--progress: 0%;">
+            <span class="progress-text" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-info">
+            <h3>Dein Lernfortschritt</h3>
+            <p><span id="completedSections">0</span> von 9 Abschnitten abgeschlossen</p>
+        </div>
+    </div>
+
+    <!-- Section 1: Einführung -->
+    <div class="section-card" id="section1">
+        <div class="section-header" onclick="toggleSection(1)">
+            <h2>1️⃣ Die Raketen-Metapher</h2>
+            <span class="section-toggle" id="toggle1">▶️</span>
+        </div>
+        <div class="section-content" id="content1">
+            <p>Stell dir jeden potenziellen Swing-Trade als einen <strong>Raketenstart</strong> vor. Bevor eine Rakete abheben darf, muss sie eine Reihe strenger Sicherheitschecks bestehen. Ein einziger Fehler und der Start wird abgebrochen.</p>
+
+            <div class="highlight-box">
+                <strong>🚀 SOS-REBL = Dein Pre-Launch-Protokoll</strong>
+                <p><strong>S</strong>tart <strong>O</strong>f <strong>S</strong>wing = Das Signal erkennen<br>
+                <strong>R</strong>ange <strong>E</strong>xpansion = Die Zündung prüfen<br>
+                <strong>B</strong>ack <strong>L</strong>ook = Den Treibstoff checken</p>
+            </div>
+
+            <p>In dieser Lektion lernst du das komplette System von StockBee Pradeep Bonde. Jeder Filter ist ein Pre-Launch-Check. Nur wenn <strong>alle</strong> Checks bestanden sind, wird die Rakete gestartet (= der Trade eingegangen).</p>
+
+            <div class="quote-box">
+                <blockquote>
+                    Die SOS-Erkennung beginnt als technisch-semantisches Wissen und wird durch Übung zu einer visuellen Mustererkennung – wie ein Pilot, der Instrumente liest.
+                </blockquote>
+                <cite>— StockBee Trading Methode</cite>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Der OKRA Picker:</strong>
+                <p>Sei der nervigste OKRA-Pflücker. Du wirst <strong>95% aller Ideen verwerfen</strong>. Nur die allerbesten Setups verdienen dein Kapital. Qualität schlägt Quantität – immer.</p>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(1)">
+                Weiter zur Range Expansion →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 2: Range Expansion -->
+    <div class="section-card" id="section2">
+        <div class="section-header" onclick="toggleSection(2)">
+            <h2>2️⃣ Range Expansion (RE) – Die Zündung</h2>
+            <span class="section-toggle" id="toggle2">▶️</span>
+        </div>
+        <div class="section-content" id="content2">
+            <p>Range Expansion ist das fundamentale Signal. Es zeigt dir, dass sich die Dynamik einer Aktie <strong>heute</strong> verändert hat.</p>
+
+            <div class="formula-box">
+                RE = c/c1 &gt; c1/c2 + Farbwechsel
+            </div>
+
+            <p><strong>Übersetzt:</strong> Der prozentuale Kursgewinn von heute (Close/gestriger Close) ist größer als der von gestern (gestriger Close/vorgestriger Close). Zusätzlich muss die heutige Kerze die <strong>entgegengesetzte Farbe</strong> der gestrigen haben.</p>
+
+            <div class="card-carousel" id="reCarousel">
+                <div class="carousel-container" id="reContainer">
+                    <!-- Slide 1: Definition -->
+                    <div class="carousel-slide">
+                        <div class="concept-card re">
+                            <h4>📖 Definition</h4>
+                            <p><strong>Range Expansion</strong> bedeutet: Der heutige Kerzenkörper ist größer als der gestrige UND hat die entgegengesetzte Farbe.</p>
+                            <p>Das ist die "Zündung" deiner Rakete – der erste Hinweis, dass ein neuer Swing beginnen könnte.</p>
+                            <span class="action-badge info">Grundkonzept</span>
+                        </div>
+                    </div>
+                    <!-- Slide 2: Formel -->
+                    <div class="carousel-slide">
+                        <div class="concept-card re">
+                            <h4>📐 Die Formel</h4>
+                            <p><strong>c</strong> = heutiger Close<br>
+                            <strong>c1</strong> = gestriger Close<br>
+                            <strong>c2</strong> = vorgestriger Close</p>
+                            <p>Bedingung: <code style="background:#f0f0f0; padding:3px 8px; border-radius:4px;">c/c1 &gt; c1/c2</code></p>
+                            <p>Plus: Heutige Kerze hat <strong>andere Farbe</strong> als gestrige.</p>
+                            <span class="action-badge pass">Mathematisch</span>
+                        </div>
+                    </div>
+                    <!-- Slide 3: Bullish RE -->
+                    <div class="carousel-slide">
+                        <div class="concept-card re">
+                            <h4>🟢 Bullish RE</h4>
+                            <p>Gestern: <strong style="color:#e53e3e;">Rote Kerze</strong> (kleiner Körper)<br>
+                            Heute: <strong style="color:#38a169;">Grüne Kerze</strong> (größerer Körper)</p>
+                            <p>Die Bären verlieren die Kontrolle, die Bullen übernehmen mit Kraft.</p>
+                            <span class="action-badge pass">Bullish Signal</span>
+                        </div>
+                    </div>
+                    <!-- Slide 4: Bearish RE -->
+                    <div class="carousel-slide">
+                        <div class="concept-card re">
+                            <h4>🔴 Bearish RE</h4>
+                            <p>Gestern: <strong style="color:#38a169;">Grüne Kerze</strong> (kleiner Körper)<br>
+                            Heute: <strong style="color:#e53e3e;">Rote Kerze</strong> (größerer Körper)</p>
+                            <p>Die Bullen verlieren die Kontrolle, die Bären übernehmen.</p>
+                            <span class="action-badge fail">Bearish Signal</span>
+                        </div>
+                    </div>
+                    <!-- Slide 5: Grenzfälle -->
+                    <div class="carousel-slide">
+                        <div class="concept-card re">
+                            <h4>⚠️ Was zählt NICHT als RE?</h4>
+                            <p>Gleiche Farbe: Grün nach Grün = KEIN RE (kein Farbwechsel).</p>
+                            <p>Kleinerer Körper: Heute kleiner als gestern = KEIN RE (keine Expansion).</p>
+                            <p>Doji-Kerzen: Kaum Körper = schwaches Signal.</p>
+                            <span class="action-badge fail">Kein gültiges RE</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-nav">
+                    <button class="carousel-btn" onclick="moveCarousel('re', -1)">◀</button>
+                    <div class="carousel-dots" id="reDots"></div>
+                    <span class="carousel-counter"><span id="reCurrent">1</span> / 5</span>
+                    <button class="carousel-btn" onclick="moveCarousel('re', 1)">▶</button>
+                </div>
+            </div>
+
+            <!-- RE Calculator -->
+            <div class="widget-box">
+                <h4>🧮 RE-Rechner: Prüfe dein Signal</h4>
+                <div class="widget-input-grid">
+                    <div>
+                        <label>Gestriger Kerzenkörper (%):</label>
+                        <input type="number" id="yesterdayBody" value="1.2" min="0" step="0.1" onchange="calculateRE()">
+                    </div>
+                    <div>
+                        <label>Heutiger Kerzenkörper (%):</label>
+                        <input type="number" id="todayBody" value="2.5" min="0" step="0.1" onchange="calculateRE()">
+                    </div>
+                    <div>
+                        <label>Farbwechsel?</label>
+                        <select id="colorChanged" onchange="calculateRE()">
+                            <option value="yes">Ja – andere Farbe</option>
+                            <option value="no">Nein – gleiche Farbe</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="result-box success" id="reResult">
+                    <strong>RE ERKANNT!</strong><br>
+                    Ratio: 2.08 (&gt; 1.0) + Farbwechsel = Gültiges RE-Signal
+                </div>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(2)">
+                Weiter zum Back Look →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 3: Back Look -->
+    <div class="section-card" id="section3">
+        <div class="section-header" onclick="toggleSection(3)">
+            <h2>3️⃣ Back Look 4 Days (BL) – Der Treibstoff-Check</h2>
+            <span class="section-toggle" id="toggle3">▶️</span>
+        </div>
+        <div class="section-content" id="content3">
+            <p>Nordkoreas Kim Jong-un will eine Rakete Richtung Süden schicken. Aber was passiert, wenn vor dem Start bereits Treibstoff ausgelaufen ist? <strong>Selbstzerstörung!</strong></p>
+
+            <div class="danger-box">
+                <strong>⛽ Fuel Leak = Vorheriges RE in den letzten 4 Tagen</strong>
+                <p>Wenn in den letzten 4 Handelstagen bereits ein RE aufgetreten ist, wurde die "Energie" bereits verbraucht. Die Rakete hat nicht genug Treibstoff für einen sauberen Start. <strong>ABBRUCH!</strong></p>
+            </div>
+
+            <div class="card-carousel" id="blCarousel">
+                <div class="carousel-container" id="blContainer">
+                    <!-- Slide 1: BL Regel -->
+                    <div class="carousel-slide">
+                        <div class="concept-card bl">
+                            <h4>📋 Die BL-Regel</h4>
+                            <p>Schaue <strong>4 Tage zurück</strong> ab dem heutigen RE-Tag. Gab es in diesem Zeitraum bereits ein anderes RE?</p>
+                            <p>Falls JA: <strong>Fuel Leak!</strong> Der Trade wird verworfen.</p>
+                            <p>Falls NEIN: Treibstoff ist voll. Weiter zum nächsten Check.</p>
+                            <span class="action-badge info">Grundregel</span>
+                        </div>
+                    </div>
+                    <!-- Slide 2: Gutes Beispiel -->
+                    <div class="carousel-slide">
+                        <div class="concept-card bl">
+                            <h4>✅ Pass: Kein Fuel Leak</h4>
+                            <p>Tag -4: Kleine Kerze (kein RE)<br>
+                            Tag -3: Kleine Kerze (kein RE)<br>
+                            Tag -2: Tight Candle (kein RE)<br>
+                            Tag -1: Tight Candle (kein RE)<br>
+                            <strong>Heute: RE erkannt!</strong></p>
+                            <p>Kein vorheriges RE in 4 Tagen. Treibstoff voll!</p>
+                            <span class="action-badge pass">✅ PASS</span>
+                        </div>
+                    </div>
+                    <!-- Slide 3: Fuel Leak -->
+                    <div class="carousel-slide">
+                        <div class="concept-card bl">
+                            <h4>❌ Fail: Fuel Leak!</h4>
+                            <p>Tag -4: Kleine Kerze (kein RE)<br>
+                            Tag -3: <strong style="color:#e53e3e;">RE aufgetreten!</strong><br>
+                            Tag -2: Kleine Kerze<br>
+                            Tag -1: Kleine Kerze<br>
+                            Heute: Neues RE erkannt</p>
+                            <p>RE vor 3 Tagen = Fuel Leak. ABBRUCH!</p>
+                            <span class="action-badge fail">❌ FAIL</span>
+                        </div>
+                    </div>
+                    <!-- Slide 4: Grenzfall -->
+                    <div class="carousel-slide">
+                        <div class="concept-card bl">
+                            <h4>🔍 Grenzfall: Tag -5</h4>
+                            <p>Was wenn das letzte RE genau <strong>5 Tage</strong> her ist?</p>
+                            <p>Antwort: Das zählt <strong>NICHT</strong> als Fuel Leak. Wir schauen nur 4 Tage zurück.</p>
+                            <p>Tag -5 oder weiter: Kein Problem. Der Treibstoff hatte genug Zeit sich zu regenerieren.</p>
+                            <span class="action-badge pass">✅ PASS</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-nav">
+                    <button class="carousel-btn" onclick="moveCarousel('bl', -1)">◀</button>
+                    <div class="carousel-dots" id="blDots"></div>
+                    <span class="carousel-counter"><span id="blCurrent">1</span> / 4</span>
+                    <button class="carousel-btn" onclick="moveCarousel('bl', 1)">▶</button>
+                </div>
+            </div>
+
+            <!-- Fuel Leak Detector -->
+            <div class="widget-box">
+                <h4>⛽ Fuel Leak Detector</h4>
+                <p style="text-align:center; color:#666; margin-bottom:20px;">Klicke die Tage an, an denen ein RE aufgetreten ist:</p>
+                <div class="fuel-detector">
+                    <div class="fuel-day" id="fuelDay4">
+                        <label>Tag -4</label>
+                        <input type="checkbox" id="day4RE" onchange="checkFuelLeak()">
+                    </div>
+                    <div class="fuel-day" id="fuelDay3">
+                        <label>Tag -3</label>
+                        <input type="checkbox" id="day3RE" onchange="checkFuelLeak()">
+                    </div>
+                    <div class="fuel-day" id="fuelDay2">
+                        <label>Tag -2</label>
+                        <input type="checkbox" id="day2RE" onchange="checkFuelLeak()">
+                    </div>
+                    <div class="fuel-day" id="fuelDay1">
+                        <label>Tag -1</label>
+                        <input type="checkbox" id="day1RE" onchange="checkFuelLeak()">
+                    </div>
+                    <div class="fuel-day" style="border-color: #daa520; background: rgba(218,165,32,0.1);">
+                        <label><strong>Heute</strong></label>
+                        <input type="checkbox" checked disabled style="accent-color:#daa520;">
+                    </div>
+                </div>
+                <div class="result-box success" id="fuelLeakResult">
+                    <strong>✅ Treibstoff OK!</strong><br>
+                    Kein Fuel Leak in den letzten 4 Tagen. Weiter zum nächsten Check.
+                </div>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(3)">
+                Weiter zu den Quality Filters →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 4: Quality Filters -->
+    <div class="section-card" id="section4">
+        <div class="section-header" onclick="toggleSection(4)">
+            <h2>4️⃣ Quality Filters – Die Startrampe</h2>
+            <span class="section-toggle" id="toggle4">▶️</span>
+        </div>
+        <div class="section-content" id="content4">
+            <p>Nicht alle Raketen (SOS-Signale) sind gleichwertig. Jetzt kommt der <strong>OKRA Picker</strong> zum Einsatz – du wirst extrem wählerisch und verwirfst 95% der Ideen.</p>
+
+            <div class="card-carousel" id="qualityCarousel">
+                <div class="carousel-container" id="qualityContainer">
+                    <!-- Slide 1: Tight Candles -->
+                    <div class="carousel-slide">
+                        <div class="concept-card quality">
+                            <h4>🕯️ Filter 1: Tight Candles</h4>
+                            <p>Vor dem RE-Tag müssen <strong>mindestens 2 enge Kerzen</strong> (small-body candles) erscheinen.</p>
+                            <p>Tight Candles = geringer Kursbereich, wenig Volatilität. Das zeigt <strong>Konsolidierung</strong> – die Energie wird aufgestaut wie Druck in einer Feder.</p>
+                            <p><strong>Eine</strong> enge Kerze reicht NICHT. Du brauchst mindestens zwei!</p>
+                            <span class="action-badge info">Minimum: 2 Tight Candles</span>
+                        </div>
+                    </div>
+                    <!-- Slide 2: Close on High -->
+                    <div class="carousel-slide">
+                        <div class="concept-card quality">
+                            <h4>📈 Filter 2: Close on the High</h4>
+                            <p>Die RE-Kerze muss <strong>nahe am Tageshoch</strong> schließen (für bullish SOS).</p>
+                            <p>Ein Close in der Mitte oder am Tief zeigt Unsicherheit – die Bullen haben nicht die volle Kontrolle.</p>
+                            <p><strong>Ideal:</strong> Close im oberen 10-20% der Tagesrange.</p>
+                            <span class="action-badge pass">Starkes Commitment</span>
+                        </div>
+                    </div>
+                    <!-- Slide 3: 4th Candle Line Test -->
+                    <div class="carousel-slide">
+                        <div class="concept-card quality">
+                            <h4>📏 Filter 3: 4th Candle Line Test</h4>
+                            <p>Zeichne eine Linie vom <strong>Top der 4. Kerze</strong> (4 Tage zurück) zum <strong>Low der heutigen RE-Kerze</strong>.</p>
+                            <p>Die Linie MUSS nach unten verlaufen (fallender Slope).</p>
+                            <p><strong>Wenn die Linie steigt oder flach ist = SOFORT VERWERFEN!</strong></p>
+                            <p>Dies ist das <strong>schnellste Discard-Tool</strong> in deinem Arsenal.</p>
+                            <span class="action-badge fail">Steigende Linie = Discard</span>
+                        </div>
+                    </div>
+                    <!-- Slide 4: OKRA Picker -->
+                    <div class="carousel-slide">
+                        <div class="concept-card quality">
+                            <h4>🌿 Der OKRA Picker</h4>
+                            <p>Stell dir vor, du pflückst Okra auf dem Markt. Du nimmst nur die <strong>absolut perfekten</strong> Stücke.</p>
+                            <p>Von 100 potenziellen Setups bleiben nach allen Filtern vielleicht <strong>5 übrig</strong>.</p>
+                            <p>Das ist NORMAL und GEWOLLT. Qualität über Quantität. Jeder einzelne Trade muss ein A+ Setup sein.</p>
+                            <span class="action-badge pass">100 → 5 Trades</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-nav">
+                    <button class="carousel-btn" onclick="moveCarousel('quality', -1)">◀</button>
+                    <div class="carousel-dots" id="qualityDots"></div>
+                    <span class="carousel-counter"><span id="qualityCurrent">1</span> / 4</span>
+                    <button class="carousel-btn" onclick="moveCarousel('quality', 1)">▶</button>
+                </div>
+            </div>
+
+            <!-- Hesitation Criteria -->
+            <div class="warning-box">
+                <strong>⚠️ Zusätzliche Warnsignale (Hesitation):</strong>
+                <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                    <li>Wenn deine Entry-Kerze das <strong>dritte Higher Low in Folge</strong> ist – Vorsicht, die Bewegung könnte erschöpft sein.</li>
+                    <li>Wenn in den letzten 4 Tagen ein <strong>Full Body</strong> (große Kerze) erscheint – die Energie wurde möglicherweise schon verbraucht.</li>
+                </ul>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Filter</th>
+                        <th>Beschreibung</th>
+                        <th>Pass ✅</th>
+                        <th>Fail ❌</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Tight Candles</strong></td>
+                        <td>Min. 2 enge Kerzen vor RE</td>
+                        <td style="color:#38a169;">3 Tight Candles</td>
+                        <td style="color:#e53e3e;">Nur 1 Tight Candle</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Close on High</strong></td>
+                        <td>Schluss nahe Tageshoch</td>
+                        <td style="color:#38a169;">Obere 10% Range</td>
+                        <td style="color:#e53e3e;">Close in Mitte</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4th Candle Line</strong></td>
+                        <td>Linie vom 4. Tag-Top zum RE-Low</td>
+                        <td style="color:#38a169;">Abwärts-Slope</td>
+                        <td style="color:#e53e3e;">Aufwärts-Slope</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OKRA Picker</strong></td>
+                        <td>95% verwerfen</td>
+                        <td style="color:#38a169;">Alle Filter bestanden</td>
+                        <td style="color:#e53e3e;">Ein Filter versagt</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button class="next-section-btn" onclick="completeSection(4)">
+                Weiter zum Weather Check →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 5: Weather Check -->
+    <div class="section-card" id="section5">
+        <div class="section-header" onclick="toggleSection(5)">
+            <h2>5️⃣ Weather Check – Wetterbericht vor dem Start</h2>
+            <span class="section-toggle" id="toggle5">▶️</span>
+        </div>
+        <div class="section-content" id="content5">
+            <p>Würdest du eine Rakete bei <strong>schlechtem Wetter</strong> starten? Natürlich nicht! Selbst die perfekte Rakete scheitert im Sturm.</p>
+
+            <div class="weather-grid">
+                <div class="weather-card">
+                    <div class="weather-icon">☁️</div>
+                    <h4>Sektor-Check (SA)</h4>
+                    <p>Ist der übergeordnete Sektor <strong>bearish</strong>? Dann kein Trade! Prüfe den Sektor-ETF auf Richtung und Momentum.</p>
+                    <div class="danger-box" style="margin-top:15px; padding:10px 15px;">
+                        <strong>Bearish Sektor = Kein Start</strong>
+                    </div>
+                </div>
+                <div class="weather-card">
+                    <div class="weather-icon">⚡</div>
+                    <h4>Earnings-Fenster</h4>
+                    <p>Stehen <strong>Earnings</strong> innerhalb der nächsten <strong>4 Tage</strong> an? Dann kein Trade! Earnings = Unwetter – unberechenbare Volatilität.</p>
+                    <div class="danger-box" style="margin-top:15px; padding:10px 15px;">
+                        <strong>Earnings &lt; 4 Tage = Kein Start</strong>
+                    </div>
+                </div>
+                <div class="weather-card">
+                    <div class="weather-icon">🌪️</div>
+                    <h4>FED-Events</h4>
+                    <p>Steht eine <strong>FED-Ankündigung</strong> innerhalb der nächsten <strong>2 Tage</strong> an? Dann kein Trade! FED = Orkan-Warnung für den gesamten Markt.</p>
+                    <div class="danger-box" style="margin-top:15px; padding:10px 15px;">
+                        <strong>FED &lt; 2 Tage = Kein Start</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="synthesis-box">
+                <h4>🌤️ Good Weather vs. Bad Weather</h4>
+                <ul>
+                    <li><strong>Gutes Wetter:</strong> Sektor bullish, keine Earnings, kein FED-Event → GRÜNES LICHT</li>
+                    <li><strong>Schlechtes Wetter:</strong> Auch nur EIN Wetterproblem → SOFORTIGER ABBRUCH</li>
+                    <li>Der beste Trade der Welt ist wertlos, wenn der Markt gegen dich arbeitet.</li>
+                </ul>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(5)">
+                Weiter zur Komplett-Checkliste →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 6: Komplett-Checkliste -->
+    <div class="section-card" id="section6">
+        <div class="section-header" onclick="toggleSection(6)">
+            <h2>6️⃣ Die SOS-REBL Komplett-Checkliste</h2>
+            <span class="section-toggle" id="toggle6">▶️</span>
+        </div>
+        <div class="section-content" id="content6">
+            <p>Hier ist dein komplettes <strong>Pre-Launch-Protokoll</strong>. Gehe jeden Punkt durch bevor du einen Trade eingehst. Alle 8 Punkte müssen bestanden sein!</p>
+
+            <div class="checklist" id="masterChecklist">
+                <h4>🚀 SOS-REBL Rocket Man – Pre-Launch Checkliste</h4>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl1" onchange="updateChecklistProgress()">
+                    <label for="rebl1">
+                        <strong>1. Range Expansion (RE):</strong><br>
+                        Heutiger Kerzenkörper größer als gestriger UND entgegengesetzte Farbe. Formel: c/c1 &gt; c1/c2
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl2" onchange="updateChecklistProgress()">
+                    <label for="rebl2">
+                        <strong>2. Back Look 4 Days (BL):</strong><br>
+                        Kein RE in den letzten 4 Handelstagen. Fuel Leak = Sofortiger Abbruch!
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl3" onchange="updateChecklistProgress()">
+                    <label for="rebl3">
+                        <strong>3. Tight Candles:</strong><br>
+                        Mindestens 2 enge (small-body) Kerzen in den Tagen vor dem RE-Signal.
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl4" onchange="updateChecklistProgress()">
+                    <label for="rebl4">
+                        <strong>4. Close on the High:</strong><br>
+                        Die RE-Kerze schließt nahe am Tageshoch (obere 10-20% der Range).
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl5" onchange="updateChecklistProgress()">
+                    <label for="rebl5">
+                        <strong>5. 4th Candle Line Test:</strong><br>
+                        Linie vom Top der 4. Kerze zum Low der RE-Kerze zeigt nach unten (fallender Slope).
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl6" onchange="updateChecklistProgress()">
+                    <label for="rebl6">
+                        <strong>6. Sektor-Check:</strong><br>
+                        Der übergeordnete Sektor ist NICHT bearish. Sektor-ETF zeigt Stärke.
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl7" onchange="updateChecklistProgress()">
+                    <label for="rebl7">
+                        <strong>7. Earnings-Fenster:</strong><br>
+                        Keine Earnings-Veröffentlichung innerhalb der nächsten 4 Handelstage.
+                    </label>
+                </div>
+
+                <div class="checklist-item">
+                    <input type="checkbox" id="rebl8" onchange="updateChecklistProgress()">
+                    <label for="rebl8">
+                        <strong>8. FED-Events:</strong><br>
+                        Keine FED-Ankündigung innerhalb der nächsten 2 Handelstage.
+                    </label>
+                </div>
+
+                <div class="checklist-progress">
+                    <span class="checklist-counter" id="checklistCounter">0 / 8 bestanden</span>
+                    <span class="rocket-animation" id="rocketAnimation">🚀</span>
+                </div>
+            </div>
+
+            <div class="synthesis-box">
+                <h4>🎯 Die Regel: 8/8 = GO</h4>
+                <ul>
+                    <li>Nur wenn <strong>ALLE 8 Checkpunkte</strong> bestanden sind, wird die Rakete gestartet.</li>
+                    <li>Ein <strong>einziger Fehlschlag</strong> = Abbruch. Keine Ausnahmen.</li>
+                    <li>Das ist der OKRA Picker in Aktion: 95% der Setups werden verworfen.</li>
+                    <li>Die verbleibenden 5% sind deine A+ Trades.</li>
+                </ul>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(6)">
+                Weiter zum Szenario-Test →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 7: Szenario-Test -->
+    <div class="section-card" id="section7">
+        <div class="section-header" onclick="toggleSection(7)">
+            <h2>7️⃣ Interaktiver Szenario-Test</h2>
+            <span class="section-toggle" id="toggle7">▶️</span>
+        </div>
+        <div class="section-content" id="content7">
+            <p>Teste dein Wissen! Für jedes Szenario musst du entscheiden: <strong>TRADE</strong> oder <strong>KEIN TRADE</strong>?</p>
+
+            <div class="card-carousel" id="scenariosCarousel">
+                <div class="carousel-container" id="scenariosContainer">
+                    <!-- Scenario 1: Valid -->
+                    <div class="carousel-slide">
+                        <div class="scenario-card">
+                            <h4>📊 Szenario 1: ACME Corp</h4>
+                            <div class="scenario-details">
+                                <ul>
+                                    <li>Heute: Große <strong style="color:#38a169;">grüne Kerze</strong> (RE erkannt)</li>
+                                    <li>Gestern: Kleine <strong style="color:#e53e3e;">rote Kerze</strong></li>
+                                    <li>Tag -2 bis -4: Drei tight Candles, kein RE</li>
+                                    <li>4th Candle Line: Fallender Slope ✓</li>
+                                    <li>Close: Am Tageshoch ✓</li>
+                                    <li>Sektor: Bullish | Keine Earnings | Kein FED</li>
+                                </ul>
+                            </div>
+                            <div class="scenario-decision">
+                                <button class="decision-btn trade" onclick="checkScenario(1, true)">🚀 TRADE</button>
+                                <button class="decision-btn no-trade" onclick="checkScenario(1, false)">❌ KEIN TRADE</button>
+                            </div>
+                            <div class="scenario-feedback" id="scenarioFeedback1"></div>
+                        </div>
+                    </div>
+                    <!-- Scenario 2: Fuel Leak -->
+                    <div class="carousel-slide">
+                        <div class="scenario-card">
+                            <h4>📊 Szenario 2: BetaTech Inc</h4>
+                            <div class="scenario-details">
+                                <ul>
+                                    <li>Heute: Große <strong style="color:#38a169;">grüne Kerze</strong> (RE erkannt)</li>
+                                    <li>Gestern: Kleine <strong style="color:#e53e3e;">rote Kerze</strong></li>
+                                    <li>Tag -3: <strong style="color:#e53e3e;">Ebenfalls ein RE!</strong></li>
+                                    <li>4th Candle Line: Fallender Slope ✓</li>
+                                    <li>Close: Am Tageshoch ✓</li>
+                                    <li>Sektor: Bullish | Keine Earnings | Kein FED</li>
+                                </ul>
+                            </div>
+                            <div class="scenario-decision">
+                                <button class="decision-btn trade" onclick="checkScenario(2, true)">🚀 TRADE</button>
+                                <button class="decision-btn no-trade" onclick="checkScenario(2, false)">❌ KEIN TRADE</button>
+                            </div>
+                            <div class="scenario-feedback" id="scenarioFeedback2"></div>
+                        </div>
+                    </div>
+                    <!-- Scenario 3: Close in middle -->
+                    <div class="carousel-slide">
+                        <div class="scenario-card">
+                            <h4>📊 Szenario 3: GammaPharm AG</h4>
+                            <div class="scenario-details">
+                                <ul>
+                                    <li>Heute: Große <strong style="color:#38a169;">grüne Kerze</strong> (RE erkannt)</li>
+                                    <li>Gestern: Kleine <strong style="color:#e53e3e;">rote Kerze</strong></li>
+                                    <li>Tag -2 bis -4: Drei tight Candles, kein RE</li>
+                                    <li>4th Candle Line: Fallender Slope ✓</li>
+                                    <li><strong style="color:#e53e3e;">Close: In der Mitte der Tagesrange</strong></li>
+                                    <li>Sektor: Bullish | Keine Earnings | Kein FED</li>
+                                </ul>
+                            </div>
+                            <div class="scenario-decision">
+                                <button class="decision-btn trade" onclick="checkScenario(3, true)">🚀 TRADE</button>
+                                <button class="decision-btn no-trade" onclick="checkScenario(3, false)">❌ KEIN TRADE</button>
+                            </div>
+                            <div class="scenario-feedback" id="scenarioFeedback3"></div>
+                        </div>
+                    </div>
+                    <!-- Scenario 4: Earnings -->
+                    <div class="carousel-slide">
+                        <div class="scenario-card">
+                            <h4>📊 Szenario 4: DeltaEnergy Ltd</h4>
+                            <div class="scenario-details">
+                                <ul>
+                                    <li>Heute: Große <strong style="color:#38a169;">grüne Kerze</strong> (RE erkannt)</li>
+                                    <li>Gestern: Kleine <strong style="color:#e53e3e;">rote Kerze</strong></li>
+                                    <li>Tag -2 bis -4: Zwei tight Candles, kein RE</li>
+                                    <li>4th Candle Line: Fallender Slope ✓</li>
+                                    <li>Close: Am Tageshoch ✓</li>
+                                    <li>Sektor: Bullish | <strong style="color:#e53e3e;">Earnings in 2 Tagen!</strong> | Kein FED</li>
+                                </ul>
+                            </div>
+                            <div class="scenario-decision">
+                                <button class="decision-btn trade" onclick="checkScenario(4, true)">🚀 TRADE</button>
+                                <button class="decision-btn no-trade" onclick="checkScenario(4, false)">❌ KEIN TRADE</button>
+                            </div>
+                            <div class="scenario-feedback" id="scenarioFeedback4"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-nav">
+                    <button class="carousel-btn" onclick="moveCarousel('scenarios', -1)">◀</button>
+                    <div class="carousel-dots" id="scenariosDots"></div>
+                    <span class="carousel-counter"><span id="scenariosCurrent">1</span> / 4</span>
+                    <button class="carousel-btn" onclick="moveCarousel('scenarios', 1)">▶</button>
+                </div>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(7)">
+                Weiter zum Wissens-Quiz →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 8: Quiz -->
+    <div class="section-card" id="section8">
+        <div class="section-header" onclick="toggleSection(8)">
+            <h2>8️⃣ Teste dein Wissen</h2>
+            <span class="section-toggle" id="toggle8">▶️</span>
+        </div>
+        <div class="section-content" id="content8">
+            <div class="quiz-container">
+                <h4>📝 Quiz: SOS-REBL Rocket Man</h4>
+
+                <!-- Question 1 -->
+                <div class="quiz-question" id="q1">
+                    <p>1. Was bedeutet "Range Expansion" (RE)?</p>
+                    <div class="quiz-options">
+                        <label class="quiz-option">
+                            <input type="radio" name="q1" value="a">
+                            Der Kurs steigt um mindestens 5%
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q1" value="b">
+                            Heutiger Kerzenkörper größer als gestriger + Farbwechsel
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q1" value="c">
+                            Das Handelsvolumen verdoppelt sich
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="quiz-question" id="q2">
+                    <p>2. Was ist ein "Fuel Leak"?</p>
+                    <div class="quiz-options">
+                        <label class="quiz-option">
+                            <input type="radio" name="q2" value="a">
+                            Der Stop Loss wird ausgelöst
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q2" value="b">
+                            Ein RE in den letzten 4 Tagen vor dem aktuellen Signal
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q2" value="c">
+                            Die Aktie fällt unter den 200-Tage-Durchschnitt
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="quiz-question" id="q3">
+                    <p>3. Wie viele Tight Candles brauchst du mindestens vor dem RE?</p>
+                    <div class="quiz-options">
+                        <label class="quiz-option">
+                            <input type="radio" name="q3" value="a">
+                            1
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q3" value="b">
+                            2
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q3" value="c">
+                            5
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="quiz-question" id="q4">
+                    <p>4. Wann solltest du laut Weather Check NICHT traden?</p>
+                    <div class="quiz-options">
+                        <label class="quiz-option">
+                            <input type="radio" name="q4" value="a">
+                            Bei niedrigem Handelsvolumen
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q4" value="b">
+                            Bei Earnings innerhalb von 4 Tagen
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q4" value="c">
+                            An Montagen
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="quiz-question" id="q5">
+                    <p>5. Was bedeutet der "OKRA Picker" Ansatz?</p>
+                    <div class="quiz-options">
+                        <label class="quiz-option">
+                            <input type="radio" name="q5" value="a">
+                            Nur grüne Kerzen traden
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q5" value="b">
+                            95% aller Ideen verwerfen, nur die besten traden
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q5" value="c">
+                            Ein spezieller technischer Indikator
+                        </label>
+                    </div>
+                </div>
+
+                <div class="quiz-feedback" id="quizFeedback"></div>
+
+                <button class="quiz-btn" onclick="checkQuiz()">
+                    Antworten überprüfen 📊
+                </button>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(8)" id="quizNextBtn" disabled>
+                Weiter zur Zusammenfassung →
+            </button>
+        </div>
+    </div>
+
+    <!-- Section 9: Zusammenfassung -->
+    <div class="section-card" id="section9">
+        <div class="section-header" onclick="toggleSection(9)">
+            <h2>9️⃣ Zusammenfassung & Key Takeaways</h2>
+            <span class="section-toggle" id="toggle9">▶️</span>
+        </div>
+        <div class="section-content" id="content9">
+            <div class="quote-box">
+                <blockquote>
+                    Practice doesn't make perfect. Perfect practice makes perfect. Semantisches Wissen wird erst durch Wiederholung zum prozeduralen Wissen – zur automatischen Mustererkennung.
+                </blockquote>
+                <cite>— StockBee Trading Methode</cite>
+            </div>
+
+            <div class="key-takeaways">
+                <h3>🏆 Das hast du gelernt</h3>
+                <div class="takeaway-grid">
+                    <div class="takeaway-item">
+                        <h4>🔥 RE erkennen</h4>
+                        <p>Kerzenkörper-Vergleich + Farbwechsel = Range Expansion. Die Formel: c/c1 &gt; c1/c2.</p>
+                    </div>
+                    <div class="takeaway-item">
+                        <h4>⛽ Fuel Leak vermeiden</h4>
+                        <p>4-Tage-Rückblick: Kein vorheriges RE. Verbrauchter Treibstoff = Abbruch.</p>
+                    </div>
+                    <div class="takeaway-item">
+                        <h4>🕯️ Quality First</h4>
+                        <p>Min. 2 Tight Candles, Close on High, 4th Candle Line fallend.</p>
+                    </div>
+                    <div class="takeaway-item">
+                        <h4>🌤️ Weather Check</h4>
+                        <p>Sektor bullish, keine Earnings (4d), keine FED (2d). Schlechtes Wetter = kein Start.</p>
+                    </div>
+                    <div class="takeaway-item">
+                        <h4>🌿 OKRA Picker</h4>
+                        <p>95% verwerfen. Nur die perfekten Setups verdienen dein Kapital.</p>
+                    </div>
+                    <div class="takeaway-item">
+                        <h4>🎯 Übung macht den Meister</h4>
+                        <p>Wiederholung formt visuelle Mustererkennung. Perfekte Praxis führt zu perfekten Ergebnissen.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>🚀 Dein nächster Schritt:</strong>
+                <p>Öffne deinen Chart-Screener und suche nach heutigen RE-Signalen. Gehe die 8-Punkte-Checkliste für jedes Signal durch. Notiere, wie viele du verwirfst. Das Ziel: 95% verwerfen, 5% traden.</p>
+            </div>
+
+            <button class="next-section-btn" onclick="completeSection(9)">
+                Modul abschließen 🎉
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Navigation -->
+{% include '_navigation.html' %}
+
+<script>
+    // Section Management
+    let currentSection = 0;
+    const totalSections = 9;
+    let completedSections = new Set();
+
+    // Carousel State
+    const carousels = {
+        re: { current: 0, total: 5 },
+        bl: { current: 0, total: 4 },
+        quality: { current: 0, total: 4 },
+        scenarios: { current: 0, total: 4 }
+    };
+
+    // Carousel Functions
+    function initCarousels() {
+        Object.keys(carousels).forEach(name => {
+            createDots(name);
+            updateCarousel(name);
+        });
+    }
+
+    function createDots(name) {
+        const dotsContainer = document.getElementById(`${name}Dots`);
+        if (!dotsContainer) return;
+
+        dotsContainer.innerHTML = '';
+        for (let i = 0; i < carousels[name].total; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(name, i);
+            dotsContainer.appendChild(dot);
+        }
+    }
+
+    function moveCarousel(name, direction) {
+        const carousel = carousels[name];
+        carousel.current += direction;
+
+        if (carousel.current >= carousel.total) carousel.current = 0;
+        if (carousel.current < 0) carousel.current = carousel.total - 1;
+
+        updateCarousel(name);
+    }
+
+    function goToSlide(name, index) {
+        carousels[name].current = index;
+        updateCarousel(name);
+    }
+
+    function updateCarousel(name) {
+        const carousel = carousels[name];
+        const container = document.getElementById(`${name}Container`);
+        const counter = document.getElementById(`${name}Current`);
+        const dotsContainer = document.getElementById(`${name}Dots`);
+
+        if (container) {
+            container.style.transform = `translateX(-${carousel.current * 100}%)`;
+        }
+
+        if (counter) {
+            counter.textContent = carousel.current + 1;
+        }
+
+        if (dotsContainer) {
+            const dots = dotsContainer.querySelectorAll('.carousel-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === carousel.current);
+            });
+        }
+    }
+
+    // Touch/Swipe Support
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let currentTouchCarousel = null;
+
+    document.addEventListener('touchstart', e => {
+        const carousel = e.target.closest('.card-carousel');
+        if (carousel) {
+            currentTouchCarousel = carousel.id.replace('Carousel', '');
+            touchStartX = e.changedTouches[0].screenX;
+        }
+    });
+
+    document.addEventListener('touchend', e => {
+        if (currentTouchCarousel) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+            currentTouchCarousel = null;
+        }
+    });
+
+    function handleSwipe() {
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) {
+                moveCarousel(currentTouchCarousel, 1);
+            } else {
+                moveCarousel(currentTouchCarousel, -1);
+            }
+        }
+    }
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            const visibleCarousel = document.querySelector('.card-carousel:not([style*="display: none"])');
+            if (visibleCarousel) {
+                const name = visibleCarousel.id.replace('Carousel', '');
+                moveCarousel(name, e.key === 'ArrowRight' ? 1 : -1);
+            }
+        }
+    });
+
+    // RE Calculator
+    function calculateRE() {
+        const yesterdayBody = parseFloat(document.getElementById('yesterdayBody').value) || 0;
+        const todayBody = parseFloat(document.getElementById('todayBody').value) || 0;
+        const colorChanged = document.getElementById('colorChanged').value === 'yes';
+
+        const isRE = todayBody > yesterdayBody && colorChanged;
+        const ratio = yesterdayBody > 0 ? (todayBody / yesterdayBody).toFixed(2) : '0.00';
+
+        const resultEl = document.getElementById('reResult');
+        if (isRE) {
+            resultEl.className = 'result-box success';
+            resultEl.innerHTML = `<strong>RE ERKANNT!</strong><br>Ratio: ${ratio} (&gt; 1.0) + Farbwechsel = Gültiges RE-Signal`;
+        } else {
+            resultEl.className = 'result-box danger';
+            let reason = '';
+            if (!colorChanged) reason = 'Kein Farbwechsel.';
+            else if (todayBody <= yesterdayBody) reason = `Ratio: ${ratio} (nicht &gt; 1.0). Kerzenkörper nicht größer.`;
+            resultEl.innerHTML = `<strong>KEIN RE.</strong><br>${reason}`;
+        }
+    }
+
+    // Fuel Leak Detector
+    function checkFuelLeak() {
+        let hasLeak = false;
+        for (let i = 1; i <= 4; i++) {
+            const cb = document.getElementById(`day${i}RE`);
+            const dayEl = document.getElementById(`fuelDay${i}`);
+            if (cb.checked) {
+                hasLeak = true;
+                dayEl.classList.add('checked');
+            } else {
+                dayEl.classList.remove('checked');
+            }
+        }
+
+        const resultEl = document.getElementById('fuelLeakResult');
+        if (hasLeak) {
+            resultEl.className = 'result-box danger';
+            resultEl.innerHTML = '<strong>⛽ FUEL LEAK!</strong><br>Ein RE in den letzten 4 Tagen = Treibstoff verbraucht. KEIN TRADE!';
+        } else {
+            resultEl.className = 'result-box success';
+            resultEl.innerHTML = '<strong>✅ Treibstoff OK!</strong><br>Kein Fuel Leak in den letzten 4 Tagen. Weiter zum nächsten Check.';
+        }
+    }
+
+    // Checklist Progress Counter
+    function updateChecklistProgress() {
+        let checked = 0;
+        for (let i = 1; i <= 8; i++) {
+            if (document.getElementById(`rebl${i}`).checked) checked++;
+        }
+        document.getElementById('checklistCounter').textContent = `${checked} / 8 bestanden`;
+
+        const rocket = document.getElementById('rocketAnimation');
+        if (checked === 8) {
+            rocket.classList.add('launch');
+            setTimeout(() => {
+                rocket.style.opacity = '1';
+                rocket.style.transform = 'none';
+                rocket.classList.remove('launch');
+            }, 1600);
+        } else {
+            rocket.classList.remove('launch');
+            rocket.style.opacity = '0.3';
+        }
+    }
+
+    // Scenario Decision Checker
+    function checkScenario(num, userSaidTrade) {
+        const correct = { 1: true, 2: false, 3: false, 4: false };
+        const explanations = {
+            1: 'Alle 8 Kriterien erfüllt! Guter Trade. Die Rakete darf starten.',
+            2: 'FUEL LEAK! Ein RE vor 3 Tagen. Die Energie wurde bereits verbraucht. Kein Trade.',
+            3: 'Close in der Mitte der Range, nicht am High. Die Bullen haben nicht die volle Kontrolle. Kein Trade.',
+            4: 'Earnings in 2 Tagen = Schlechtes Wetter! Selbst ein perfektes Setup wird durch Earnings-Risiko zunichte gemacht.'
+        };
+
+        const isCorrect = userSaidTrade === correct[num];
+        const fb = document.getElementById(`scenarioFeedback${num}`);
+        fb.style.display = 'block';
+        fb.className = `scenario-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+        fb.innerHTML = isCorrect
+            ? `✅ <strong>Richtig!</strong> ${explanations[num]}`
+            : `❌ <strong>Falsch.</strong> ${explanations[num]}`;
+    }
+
+    // Section Toggle
+    function toggleSection(sectionNumber) {
+        const content = document.getElementById(`content${sectionNumber}`);
+        const toggle = document.getElementById(`toggle${sectionNumber}`);
+
+        if (content.classList.contains('expanded')) {
+            content.classList.remove('expanded');
+            toggle.classList.remove('expanded');
+            toggle.textContent = '▶️';
+        } else {
+            for (let i = 1; i <= totalSections; i++) {
+                const otherContent = document.getElementById(`content${i}`);
+                const otherToggle = document.getElementById(`toggle${i}`);
+                if (otherContent && otherToggle && i !== sectionNumber) {
+                    otherContent.classList.remove('expanded');
+                    otherToggle.classList.remove('expanded');
+                    otherToggle.textContent = '▶️';
+                }
+            }
+
+            content.classList.add('expanded');
+            toggle.classList.add('expanded');
+            toggle.textContent = '🔽';
+
+            setTimeout(() => {
+                document.getElementById(`section${sectionNumber}`).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
+    }
+
+    function completeSection(sectionNumber) {
+        completedSections.add(sectionNumber);
+        updateProgress();
+        saveProgress();
+
+        if (sectionNumber < totalSections) {
+            toggleSection(sectionNumber + 1);
+        } else {
+            showCompletionMessage();
+        }
+    }
+
+    function updateProgress() {
+        const progress = (completedSections.size / totalSections) * 100;
+        document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+        document.getElementById('completedSections').textContent = completedSections.size;
+        document.querySelector('.progress-circle').style.setProperty('--progress', progress + '%');
+    }
+
+    function saveProgress() {
+        localStorage.setItem('sos-rebl-progress', JSON.stringify([...completedSections]));
+    }
+
+    function loadProgress() {
+        const saved = localStorage.getItem('sos-rebl-progress');
+        if (saved) {
+            completedSections = new Set(JSON.parse(saved));
+            updateProgress();
+        }
+    }
+
+    function showCompletionMessage() {
+        alert('🎉 Glückwunsch! Du hast das SOS-REBL Rocket Man Modul abgeschlossen! Jetzt heißt es: Üben, üben, üben!');
+    }
+
+    // Quiz Logic
+    const correctAnswers = {
+        q1: 'b',
+        q2: 'b',
+        q3: 'b',
+        q4: 'b',
+        q5: 'b'
+    };
+
+    function checkQuiz() {
+        let score = 0;
+        const totalQuestions = Object.keys(correctAnswers).length;
+
+        for (const [question, correct] of Object.entries(correctAnswers)) {
+            const selected = document.querySelector(`input[name="${question}"]:checked`);
+            const options = document.querySelectorAll(`#${question} .quiz-option`);
+
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+
+            if (selected) {
+                const selectedOption = selected.closest('.quiz-option');
+                if (selected.value === correct) {
+                    score++;
+                    selectedOption.classList.add('correct');
+                } else {
+                    selectedOption.classList.add('incorrect');
+                    options.forEach(opt => {
+                        if (opt.querySelector('input').value === correct) {
+                            opt.classList.add('correct');
+                        }
+                    });
+                }
+            }
+        }
+
+        const feedback = document.getElementById('quizFeedback');
+        feedback.classList.add('show');
+
+        if (score === totalQuestions) {
+            feedback.className = 'quiz-feedback show success';
+            feedback.innerHTML = `🎉 <strong>Perfekt!</strong> Du hast alle ${totalQuestions} Fragen richtig beantwortet!`;
+            document.getElementById('quizNextBtn').disabled = false;
+        } else if (score >= totalQuestions * 0.6) {
+            feedback.className = 'quiz-feedback show success';
+            feedback.innerHTML = `👍 <strong>Gut gemacht!</strong> ${score} von ${totalQuestions} richtig. Die korrekten Antworten sind grün markiert.`;
+            document.getElementById('quizNextBtn').disabled = false;
+        } else {
+            feedback.className = 'quiz-feedback show error';
+            feedback.innerHTML = `📖 <strong>${score} von ${totalQuestions} richtig.</strong> Schau dir die Abschnitte noch einmal an und versuche es erneut!`;
+        }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleSection(1);
+        loadProgress();
+        initCarousels();
+        calculateRE();
+    });
+</script>
+</div>
+{% endblock %}
