@@ -26,7 +26,7 @@
   </g>
   
   <text x="120" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1a1a1a">Charakteristik:</text>
-  <text x="120" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Kleine Gewinne, große Verluste</text>
+  <text x="120" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Kleine Gewinne, groï¿½e Verluste</text>
   <text x="120" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Negativ trendende Equity</text>
   <text x="120" y="255" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#e53e3e">" Schlechtes Risikomanagement</text>
   
@@ -48,8 +48,8 @@
   
   <text x="340" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1a1a1a">Charakteristik:</text>
   <text x="340" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Gewinne H Verluste</text>
-  <text x="340" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Seitwärts trendende Equity</text>
-  <text x="340" y="255" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#d69e2e">" Zu früh Gewinne mitnehmen</text>
+  <text x="340" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Seitwï¿½rts trendende Equity</text>
+  <text x="340" y="255" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#d69e2e">" Zu frï¿½h Gewinne mitnehmen</text>
   
   <!-- Arrow 2 -->
   <polygon points="450,160 465,150 465,155 480,155 480,165 465,165 465,170" fill="#daa520"/>
@@ -68,8 +68,8 @@
   </g>
   
   <text x="560" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1a1a1a">Charakteristik:</text>
-  <text x="560" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Größere Gewinne, kleinere Verluste</text>
-  <text x="560" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Aufwärts trendende Equity</text>
+  <text x="560" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Grï¿½ï¿½ere Gewinne, kleinere Verluste</text>
+  <text x="560" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Aufwï¿½rts trendende Equity</text>
   <text x="560" y="255" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#38a169">" Gutes Risikomanagement</text>
   
   <!-- Arrow 3 -->
@@ -90,6 +90,8 @@
   
   <text x="780" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1a1a1a">Charakteristik:</text>
   <text x="780" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Meisterschaft eines Systems</text>
-  <text x="780" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Tägliche Routinen</text>
+  <text x="780" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#666666">" Tï¿½gliche Routinen</text>
   <text x="780" y="255" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#b8860b">" Selbstvertrauen & Geduld</text>
 </svg>
+
+
