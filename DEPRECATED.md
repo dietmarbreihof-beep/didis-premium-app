@@ -38,6 +38,13 @@ Spalte | Tabelle | Anmerkung
 
 → Bleiben, bis WooCommerce-Decision endgültig (Phase 6).
 
+## Legacy-Test-Scripts (Root)
+
+Datei | Status | Anmerkung
+--- | --- | ---
+`test_implementation.py` | git-tracked, **nicht** in pytest-Suite | Manuelles Smoke-Script aus Pre-Phase-0-Zeit. Prüft u.a. eine `.secret_key`-Datei, die im aktuellen Code (`app.py:19-37`) nicht mehr gelesen wird — `SECRET_KEY` kommt jetzt ausschliesslich aus ENV (PR 1.1). Bleibt für Historie, wird in Phase 6 (Architektur-Refactor) zusammen mit anderen Root-Scripts entsorgt. Aktuelle Tests dafür: `tests/test_config.py`.
+`IMPLEMENTATION_SUMMARY.md` | git-tracked | Dokumentiert die alte `.secret_key`-File-Strategie. Historisches Dokument, **nicht aktuell**. Verschiebung nach `docs/legacy/` in Phase 2 (zusammen mit den 43 anderen Root-`*.md`).
+
 ## Auskommentierter Code in `app.py`
 
 - Email-Verifizierung (`app.py:1259-1263`) — temporär deaktiviert wegen
