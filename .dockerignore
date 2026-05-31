@@ -1,0 +1,74 @@
+# Build-Hygiene fuer Docker-Image. Im Sync halten mit .gitignore.
+
+# VCS
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+.pytest_cache
+.coverage
+htmlcov
+.mypy_cache
+.ruff_cache
+
+# Virtual envs
+flask-env
+flask-env-new
+.venv
+venv
+
+# Tests + Dev-Tools (gehoeren nicht ins Prod-Image)
+tests
+pytest.ini
+requirements-dev.txt
+.github
+
+# Lokale DBs / Backups
+*.db
+*.sqlite
+*.sqlite3
+Backup
+backup_modules_*.json
+
+# Backup-Kopien von app.py (siehe DEPRECATED.md)
+app-Chief2025.py
+app-DB_Surface7.py
+app-DESKTOP-EHGJHEG.py
+app.py Original
+app_backup_*.py
+app - Kopie*.bak
+*.bak
+app.zip
+
+# OneDrive / Drive-Sync Artefakte
+.tmp.driveupload
+.tmp.drivedownload
+
+# Docs (gehoeren nicht ins Image)
+*.md
+docs
+
+# IDE/OS
+.cursor
+.claude
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.local
+.secret_key
+
+# Logs
+*.log
+logs
