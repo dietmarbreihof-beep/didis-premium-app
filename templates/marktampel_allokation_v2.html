@@ -641,13 +641,89 @@
                 Optimiere dein Portfolio basierend auf verschiedenen Marktregimen und maximiere deine Rendite bei kontrolliertem Risiko.
             </p>
         </div>
-        
+
+        <!-- ZEILE 1: Dropdown + Wichtiger Hinweis -->
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-6">
+                <div class="content-card" style="height: 100%;">
+                    <h4>📊 Market Regime Analysis</h4>
+                    <p style="color: #6b7280; margin-bottom: 20px;">
+                        Wähle das aktuelle Marktregime aus, um die optimale Asset-Allokation zu ermitteln.
+                    </p>
+                    <select id="regime-select" class="form-control" onchange="updateRegimeAnalysis()" style="margin-bottom: 12px;">
+                        <option value="Goldilocks">🌟 Goldilocks - Ideale Bedingungen</option>
+                        <option value="Reflation">🚀 Reflation - Wirtschaftswachstum</option>
+                        <option value="Inflation">🔥 Inflation - Steigende Preise</option>
+                        <option value="Deflation">❄️ Deflation - Fallende Preise</option>
+                        <option value="RiskOn">📈 Risk On - Goldilocks/Reflation</option>
+                        <option value="RiskOff">📉 Risk Off - Inflation/Deflation</option>
+                    </select>
+                    <button type="button" onclick="addSnapshot()" class="btn"
+                            style="background: linear-gradient(135deg, #b8860b 0%, #daa520 100%); color: white; border: none; padding: 10px 18px; font-weight: 600; border-radius: 8px; margin-bottom: 8px; cursor: pointer; width: 100%;">
+                        📝 Snapshot speichern
+                    </button>
+                    <div id="snapshot-feedback" style="min-height: 22px;"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="content-card" style="height: 100%; background: linear-gradient(135deg, rgba(218, 165, 32, 0.15) 0%, rgba(184, 134, 11, 0.1) 100%); border: 2px solid #daa520;">
+                    <div style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span style="font-size: 2em; line-height: 1;">💡</span>
+                        <div>
+                            <strong style="color: #b8860b; font-size: 1.1em; display: block; margin-bottom: 8px;">Wichtiger Hinweis</strong>
+                            <p style="color: #1a1a1a; margin: 0; font-size: 1.05em; line-height: 1.5;">
+                                Der Wert der Marktampel liegt in den <strong style="color: #b8860b;">Sektoren</strong>, die du weiter unten siehst.
+                                Die Allokation hier ist ein <em>Beispiel-Startpunkt</em> zum Lernen der Grundprinzipien.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZEILE 2: Risk Shield + Regime Analysis Karten -->
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-6">
+                <div id="risk-shield" class="risk-shield" style="display: none;">
+                    <h3 id="risk-shield-title">🛡️ RISK ON</h3>
+                    <p id="risk-shield-subtitle">Goldilocks & Reflation Regime</p>
+                    <div class="risk-explanation">
+                        <p id="risk-shield-explanation">
+                            In Risk-On-Phasen sind Investoren risikobereit und suchen nach höheren Renditen.
+                            Wachstumsaktien, zyklische Sektoren und risikoreichere Assets performen besser.
+                        </p>
+                    </div>
+                    <div class="recommended-sectors">
+                        <strong>📈 Empfohlene Sektoren & Strategien:</strong>
+                        <div class="sector-tags" id="recommended-sector-tags">
+                            <span class="sector-tag">High Beta</span>
+                            <span class="sector-tag">Growth Stocks</span>
+                            <span class="sector-tag">Consumer Discretionary</span>
+                            <span class="sector-tag">Communication Services</span>
+                            <span class="sector-tag">Small Caps</span>
+                            <span class="sector-tag">Momentum</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="content-card">
+                    <h5 id="regime-title" style="margin-bottom: 12px; color: #1a1a1a; font-weight: 700;">🎯 Goldilocks Regime Analysis</h5>
+                    <p style="color: #6b7280; margin-bottom: 16px; font-size: 0.95em;">
+                        Welche Asset-Klassen in diesem Regime bevorzugt, neutral oder gemieden werden sollten:
+                    </p>
+                    <div class="row" id="regime-indicators" style="margin: 0 -5px; display: flex; flex-wrap: wrap;">
+                        <!-- Wird durch JavaScript gefüllt -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZEILE 3: Portfolio Allocation (2 Spalten) -->
         <div class="row">
-            <!-- LINKE SPALTE: Portfolio Allocation + Kuchendiagramm -->
             <div class="col-md-6">
                 <div class="content-card">
                     <h4>🎯 Portfolio Allocation</h4>
-                    
                     <div class="portfolio-slider">
                         <label for="cash">💰 Cash (%) <span style="font-size: 0.8em; color: #6b7280;">— automatisch berechnet</span></label>
                         <div class="slider-container">
@@ -655,7 +731,6 @@
                             <span class="slider-value" id="cash-value">0%</span>
                         </div>
                     </div>
-
                     <div class="portfolio-slider">
                         <label for="sp500">📈 S&P 500 ETF (%)</label>
                         <div class="slider-container">
@@ -663,7 +738,6 @@
                             <span class="slider-value" id="sp500-value">60%</span>
                         </div>
                     </div>
-
                     <div class="portfolio-slider">
                         <label for="gold">🏆 Gold (%)</label>
                         <div class="slider-container">
@@ -671,7 +745,6 @@
                             <span class="slider-value" id="gold-value">30%</span>
                         </div>
                     </div>
-
                     <div class="portfolio-slider">
                         <label for="bitcoin">₿ Bitcoin (%)</label>
                         <div class="slider-container">
@@ -679,19 +752,16 @@
                             <span class="slider-value" id="bitcoin-value">10%</span>
                         </div>
                     </div>
-
                     <div id="portfolio-alert"></div>
                 </div>
-
-                <!-- Kuchendiagramm direkt unter den Slidern -->
                 <div class="content-card" style="margin-top: 20px;">
                     <div id="portfolio-chart"></div>
                 </div>
+            </div>
 
-                <!-- Zweite Allokation: ohne Bitcoin -->
-                <div class="content-card" style="margin-top: 20px;">
+            <div class="col-md-6">
+                <div class="content-card">
                     <h4>🎯 Portfolio Allocation</h4>
-
                     <div class="portfolio-slider">
                         <label for="cash-nb">💰 Cash (%) <span style="font-size: 0.8em; color: #6b7280;">— automatisch berechnet</span></label>
                         <div class="slider-container">
@@ -699,7 +769,6 @@
                             <span class="slider-value" id="cash-nb-value">10%</span>
                         </div>
                     </div>
-
                     <div class="portfolio-slider">
                         <label for="sp500-nb">📈 S&P 500 ETF (%)</label>
                         <div class="slider-container">
@@ -707,7 +776,6 @@
                             <span class="slider-value" id="sp500-nb-value">60%</span>
                         </div>
                     </div>
-
                     <div class="portfolio-slider">
                         <label for="gold-nb">🏆 Gold (%)</label>
                         <div class="slider-container">
@@ -715,16 +783,12 @@
                             <span class="slider-value" id="gold-nb-value">30%</span>
                         </div>
                     </div>
-
                     <div id="portfolio-alert-nb"></div>
                 </div>
-
-                <!-- Kuchendiagramm ohne Bitcoin -->
                 <div class="content-card" style="margin-top: 20px;">
                     <div id="portfolio-chart-nb"></div>
                 </div>
-
-                <!-- Finanzieller Disclaimer (für Social-Media-Screenshots zusammen mit Allokation) -->
+                <!-- Finanzieller Disclaimer -->
                 <div class="content-card" style="margin-top: 20px; background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(185, 28, 28, 0.05) 100%); border: 2px solid #dc2626;">
                     <div style="display: flex; align-items: flex-start; gap: 15px;">
                         <span style="font-size: 2em; line-height: 1;">⚠️</span>
@@ -734,79 +798,6 @@
                                 Die hier dargestellten Inhalte, Allokationen und Marktanalysen dienen ausschließlich
                                 <strong>Bildungszwecken</strong> und stellen <strong>keine Anlage-, Steuer- oder Rechtsberatung</strong> dar.
                                 Investitionsentscheidungen erfolgen auf eigenes Risiko. Vergangene Wertentwicklungen sind kein Indikator für zukünftige Ergebnisse.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- RECHTE SPALTE: Dropdown + Risk Shield + Regime Analysis -->
-            <div class="col-md-6">
-                <div class="content-card">
-                    <h4>📊 Market Regime Analysis</h4>
-                    <p style="color: #6b7280; margin-bottom: 20px;">
-                        Wähle das aktuelle Marktregime aus, um die optimale Asset-Allokation zu ermitteln.
-                    </p>
-                    
-                    <select id="regime-select" class="form-control" onchange="updateRegimeAnalysis()" style="margin-bottom: 12px;">
-                        <option value="Goldilocks">🌟 Goldilocks - Ideale Bedingungen</option>
-                        <option value="Reflation">🚀 Reflation - Wirtschaftswachstum</option>
-                        <option value="Inflation">🔥 Inflation - Steigende Preise</option>
-                        <option value="Deflation">❄️ Deflation - Fallende Preise</option>
-                        <option value="RiskOn">📈 Risk On - Goldilocks/Reflation</option>
-                        <option value="RiskOff">📉 Risk Off - Inflation/Deflation</option>
-                    </select>
-
-                    <button type="button" onclick="addSnapshot()" class="btn"
-                            style="background: linear-gradient(135deg, #b8860b 0%, #daa520 100%); color: white; border: none; padding: 10px 18px; font-weight: 600; border-radius: 8px; margin-bottom: 8px; cursor: pointer;">
-                        📝 Snapshot speichern
-                    </button>
-                    <div id="snapshot-feedback" style="margin-bottom: 25px; min-height: 22px;"></div>
-                    
-                    <!-- Risk Shield - jetzt hier oben -->
-                    <div id="risk-shield" class="risk-shield" style="display: none; margin-bottom: 20px;">
-                        <h3 id="risk-shield-title">🛡️ RISK ON</h3>
-                        <p id="risk-shield-subtitle">Goldilocks & Reflation Regime</p>
-                        
-                        <div class="risk-explanation">
-                            <p id="risk-shield-explanation">
-                                In Risk-On-Phasen sind Investoren risikobereit und suchen nach höheren Renditen. 
-                                Wachstumsaktien, zyklische Sektoren und risikoreichere Assets performen besser.
-                            </p>
-                        </div>
-                        
-                        <div class="recommended-sectors">
-                            <strong>📈 Empfohlene Sektoren & Strategien:</strong>
-                            <div class="sector-tags" id="recommended-sector-tags">
-                                <span class="sector-tag">High Beta</span>
-                                <span class="sector-tag">Growth Stocks</span>
-                                <span class="sector-tag">Consumer Discretionary</span>
-                                <span class="sector-tag">Communication Services</span>
-                                <span class="sector-tag">Small Caps</span>
-                                <span class="sector-tag">Momentum</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Regime Analysis Karten -->
-                    <h5 id="regime-title" style="margin-bottom: 20px; color: #1a1a1a; font-weight: 700;">🎯 Goldilocks Regime Analysis</h5>
-                    <p style="color: #6b7280; margin-bottom: 20px; font-size: 0.95em;">
-                        Welche Asset-Klassen in diesem Regime bevorzugt, neutral oder gemieden werden sollten:
-                    </p>
-                    <div class="row" id="regime-indicators" style="margin: 0 -5px; display: flex; flex-wrap: wrap;">
-                        <!-- Wird durch JavaScript gefüllt -->
-                    </div>
-                </div>
-                
-                <!-- Wichtiger Hinweis -->
-                <div class="content-card" style="margin-top: 20px; background: linear-gradient(135deg, rgba(218, 165, 32, 0.15) 0%, rgba(184, 134, 11, 0.1) 100%); border: 2px solid #daa520;">
-                    <div style="display: flex; align-items: flex-start; gap: 15px;">
-                        <span style="font-size: 2em; line-height: 1;">💡</span>
-                        <div>
-                            <strong style="color: #b8860b; font-size: 1.1em; display: block; margin-bottom: 8px;">Wichtiger Hinweis</strong>
-                            <p style="color: #1a1a1a; margin: 0; font-size: 1.05em; line-height: 1.5;">
-                                Der Wert der Marktampel liegt in den <strong style="color: #b8860b;">Sektoren</strong>, die du weiter unten siehst. 
-                                Die Allokation hier ist ein <em>Beispiel-Startpunkt</em> zum Lernen der Grundprinzipien.
                             </p>
                         </div>
                     </div>
@@ -822,17 +813,28 @@
             </p>
             
             <div class="table-responsive">
-                <table class="table table-hover" id="sector-performance-table">
+                <table class="table table-hover" id="sector-performance-table" style="table-layout: fixed; width: 100%;">
+                    <colgroup>
+                        <col style="width: 80px;">
+                        <col>
+                        <col style="width: 110px;">
+                        <col style="width: 24px; background: #f3f4f6;">
+                        <col style="width: 80px;">
+                        <col>
+                        <col style="width: 110px;">
+                    </colgroup>
                     <thead>
                         <tr>
                             <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Symbol</th>
                             <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Sector</th>
                             <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;" id="regime-column-header">GOLDILOCKS</th>
+                            <th style="background: #f3f4f6; border: none; padding: 0;"></th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Symbol</th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Sector</th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;" id="regime-column-header-2">GOLDILOCKS</th>
                         </tr>
                     </thead>
-                    <tbody id="sector-table-body">
-                        <!-- Wird durch JavaScript gefüllt -->
-                    </tbody>
+                    <tbody id="sector-table-body"></tbody>
                 </table>
             </div>
         </div>
@@ -1458,62 +1460,47 @@
             }
         }
 
+        function sectorCell(symbol, data, regimeKey) {
+            if (!symbol) return `<td></td><td></td><td></td>`;
+            const v = data[regimeKey] || 0;
+            let bg, fg = 'white';
+            if (v >= 100)      bg = '#22c55e';
+            else if (v >= 50)  bg = '#16a34a';
+            else if (v >= 20)  bg = '#65a30d';
+            else if (v >= 0) { bg = '#84cc16'; fg = '#1a1a1a'; }
+            else if (v >= -20){ bg = '#f59e0b'; fg = '#1a1a1a'; }
+            else if (v >= -50) bg = '#ea580c';
+            else               bg = '#dc2626';
+            const label = v > 0 ? `+${v}%` : `${v}%`;
+            return `<td><span class="sector-symbol">${symbol}</span></td>
+                    <td>${data.sector}</td>
+                    <td style="background-color:${bg};color:${fg};font-weight:600;text-align:center;">${label}</td>`;
+        }
+
         function updateSectorTable(selectedRegime) {
-            const tableBody = document.getElementById('sector-table-body');
-            const columnHeader = document.getElementById('regime-column-header');
-            
-            // Update column header
-            columnHeader.textContent = selectedRegime.toUpperCase().replace('RISKON', 'RISK ON').replace('RISKOFF', 'RISK OFF');
-            
-            // Get the regime key for data access
             const regimeKey = selectedRegime.toLowerCase();
-            
-            // Sort sectors by performance for selected regime
-            const sortedSectors = Object.entries(sectorPerformanceData).sort((a, b) => {
-                const aValue = a[1][regimeKey] || 0;
-                const bValue = b[1][regimeKey] || 0;
-                return bValue - aValue; // Sort descending
-            });
-            
-            let html = '';
-            sortedSectors.forEach(([symbol, data]) => {
-                const performanceValue = data[regimeKey] || 0;
-                
-                // Bedingte Formatierung wie im Screenshot
-                let backgroundColor = '';
-                let textColor = 'white';
-                let fontWeight = '600';
-                
-                if (performanceValue >= 100) {
-                    backgroundColor = '#22c55e'; // Dunkelgrün
-                } else if (performanceValue >= 50) {
-                    backgroundColor = '#16a34a'; // Grün
-                } else if (performanceValue >= 20) {
-                    backgroundColor = '#65a30d'; // Hellgrün
-                } else if (performanceValue >= 0) {
-                    backgroundColor = '#84cc16'; // Sehr hellgrün
-                    textColor = '#1a1a1a';
-                } else if (performanceValue >= -20) {
-                    backgroundColor = '#f59e0b'; // Orange
-                    textColor = '#1a1a1a';
-                } else if (performanceValue >= -50) {
-                    backgroundColor = '#ea580c'; // Rot-Orange
-                } else {
-                    backgroundColor = '#dc2626'; // Dunkelrot
-                }
-                
-                const formattedValue = performanceValue > 0 ? `+${performanceValue}%` : `${performanceValue}%`;
-                
-                html += `
-                    <tr>
-                        <td><span class="sector-symbol">${symbol}</span></td>
-                        <td>${data.sector}</td>
-                        <td style="background-color: ${backgroundColor}; color: ${textColor}; font-weight: ${fontWeight}; text-align: center;">${formattedValue}</td>
-                    </tr>
-                `;
-            });
-            
-            tableBody.innerHTML = html;
+            const headerText = selectedRegime.toUpperCase().replace('RISKON', 'RISK ON').replace('RISKOFF', 'RISK OFF');
+
+            document.getElementById('regime-column-header').textContent = headerText;
+            document.getElementById('regime-column-header-2').textContent = headerText;
+
+            const sorted = Object.entries(sectorPerformanceData).sort((a, b) =>
+                (b[1][regimeKey] || 0) - (a[1][regimeKey] || 0)
+            );
+
+            const half = Math.ceil(sorted.length / 2);
+            const col1 = sorted.slice(0, half);
+            const col2 = sorted.slice(half);
+
+            const divider = `<td style="background:#f3f4f6;border:none;padding:0;"></td>`;
+
+            document.getElementById('sector-table-body').innerHTML = col1.map((left, i) => {
+                const right = col2[i];
+                const rightCells = right
+                    ? sectorCell(right[0], right[1], regimeKey)
+                    : `<td></td><td></td><td></td>`;
+                return `<tr>${sectorCell(left[0], left[1], regimeKey)}${divider}${rightCells}</tr>`;
+            }).join('');
         }
 
         // Initialize on page load
