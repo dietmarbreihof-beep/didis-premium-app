@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Makrobasierte Marktampel - Didis Premium Trading Academy</title>
+    <title>Makro-Daten basierte Marktampel - Didis Premium Trading Academy</title>
     
     <!-- Import Inter Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -615,8 +615,23 @@
     <div class="container-fluid">
         <!-- Main Header -->
         <div class="main-header">
-            <h1>🚦 Makrobasierte Marktampel</h1>
+            <h1>🚦 Makro-Daten basierte Marktampel</h1>
             <p>Professionelle Trading-Analyse & Portfolio-Management</p>
+        </div>
+
+        <!-- Finanzieller Disclaimer -->
+        <div class="content-card" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(185, 28, 28, 0.05) 100%); border: 2px solid #dc2626;">
+            <div style="display: flex; align-items: flex-start; gap: 15px;">
+                <span style="font-size: 2em; line-height: 1;">⚠️</span>
+                <div>
+                    <strong style="color: #b91c1c; font-size: 1.15em; display: block; margin-bottom: 6px;">Finanzieller Disclaimer — Keine Finanzberatung!</strong>
+                    <p style="color: #1a1a1a; margin: 0; font-size: 1em; line-height: 1.5;">
+                        Die hier dargestellten Inhalte, Allokationen und Marktanalysen dienen ausschließlich
+                        <strong>Bildungszwecken</strong> und stellen <strong>keine Anlage-, Steuer- oder Rechtsberatung</strong> dar.
+                        Investitionsentscheidungen erfolgen auf eigenes Risiko. Vergangene Wertentwicklungen sind kein Indikator für zukünftige Ergebnisse.
+                    </p>
+                </div>
+            </div>
         </div>
 
         <!-- Main Content - Volle Breite -->
@@ -634,43 +649,94 @@
                     <h4>🎯 Portfolio Allocation</h4>
                     
                     <div class="portfolio-slider">
-                        <label for="cash">💰 Cash (%)</label>
+                        <label for="cash">💰 Cash (%) <span style="font-size: 0.8em; color: #6b7280;">— automatisch berechnet</span></label>
                         <div class="slider-container">
-                            <input type="range" id="cash" min="0" max="100" value="0" oninput="updatePortfolio()">
+                            <input type="range" id="cash" min="0" max="100" value="0" disabled>
                             <span class="slider-value" id="cash-value">0%</span>
                         </div>
                     </div>
-                    
+
                     <div class="portfolio-slider">
                         <label for="sp500">📈 S&P 500 ETF (%)</label>
                         <div class="slider-container">
-                            <input type="range" id="sp500" min="0" max="100" value="60" oninput="updatePortfolio()">
+                            <input type="range" id="sp500" min="0" max="100" value="60" oninput="updatePortfolio('sp500')">
                             <span class="slider-value" id="sp500-value">60%</span>
                         </div>
                     </div>
-                    
+
                     <div class="portfolio-slider">
                         <label for="gold">🏆 Gold (%)</label>
                         <div class="slider-container">
-                            <input type="range" id="gold" min="0" max="100" value="30" oninput="updatePortfolio()">
+                            <input type="range" id="gold" min="0" max="100" value="30" oninput="updatePortfolio('gold')">
                             <span class="slider-value" id="gold-value">30%</span>
                         </div>
                     </div>
-                    
+
                     <div class="portfolio-slider">
                         <label for="bitcoin">₿ Bitcoin (%)</label>
                         <div class="slider-container">
-                            <input type="range" id="bitcoin" min="0" max="100" value="10" oninput="updatePortfolio()">
+                            <input type="range" id="bitcoin" min="0" max="100" value="10" oninput="updatePortfolio('bitcoin')">
                             <span class="slider-value" id="bitcoin-value">10%</span>
                         </div>
                     </div>
-                    
+
                     <div id="portfolio-alert"></div>
                 </div>
-                
+
                 <!-- Kuchendiagramm direkt unter den Slidern -->
                 <div class="content-card" style="margin-top: 20px;">
                     <div id="portfolio-chart"></div>
+                </div>
+
+                <!-- Zweite Allokation: ohne Bitcoin -->
+                <div class="content-card" style="margin-top: 20px;">
+                    <h4>🎯 Portfolio Allocation</h4>
+
+                    <div class="portfolio-slider">
+                        <label for="cash-nb">💰 Cash (%) <span style="font-size: 0.8em; color: #6b7280;">— automatisch berechnet</span></label>
+                        <div class="slider-container">
+                            <input type="range" id="cash-nb" min="0" max="100" value="10" disabled>
+                            <span class="slider-value" id="cash-nb-value">10%</span>
+                        </div>
+                    </div>
+
+                    <div class="portfolio-slider">
+                        <label for="sp500-nb">📈 S&P 500 ETF (%)</label>
+                        <div class="slider-container">
+                            <input type="range" id="sp500-nb" min="0" max="100" value="60" oninput="updatePortfolioNoBtc('sp500-nb')">
+                            <span class="slider-value" id="sp500-nb-value">60%</span>
+                        </div>
+                    </div>
+
+                    <div class="portfolio-slider">
+                        <label for="gold-nb">🏆 Gold (%)</label>
+                        <div class="slider-container">
+                            <input type="range" id="gold-nb" min="0" max="100" value="30" oninput="updatePortfolioNoBtc('gold-nb')">
+                            <span class="slider-value" id="gold-nb-value">30%</span>
+                        </div>
+                    </div>
+
+                    <div id="portfolio-alert-nb"></div>
+                </div>
+
+                <!-- Kuchendiagramm ohne Bitcoin -->
+                <div class="content-card" style="margin-top: 20px;">
+                    <div id="portfolio-chart-nb"></div>
+                </div>
+
+                <!-- Finanzieller Disclaimer (für Social-Media-Screenshots zusammen mit Allokation) -->
+                <div class="content-card" style="margin-top: 20px; background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(185, 28, 28, 0.05) 100%); border: 2px solid #dc2626;">
+                    <div style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span style="font-size: 2em; line-height: 1;">⚠️</span>
+                        <div>
+                            <strong style="color: #b91c1c; font-size: 1.15em; display: block; margin-bottom: 6px;">Finanzieller Disclaimer — Keine Finanzberatung!</strong>
+                            <p style="color: #1a1a1a; margin: 0; font-size: 1em; line-height: 1.5;">
+                                Die hier dargestellten Inhalte, Allokationen und Marktanalysen dienen ausschließlich
+                                <strong>Bildungszwecken</strong> und stellen <strong>keine Anlage-, Steuer- oder Rechtsberatung</strong> dar.
+                                Investitionsentscheidungen erfolgen auf eigenes Risiko. Vergangene Wertentwicklungen sind kein Indikator für zukünftige Ergebnisse.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
             
@@ -682,7 +748,7 @@
                         Wähle das aktuelle Marktregime aus, um die optimale Asset-Allokation zu ermitteln.
                     </p>
                     
-                    <select id="regime-select" class="form-control" onchange="updateRegimeAnalysis()" style="margin-bottom: 25px;">
+                    <select id="regime-select" class="form-control" onchange="updateRegimeAnalysis()" style="margin-bottom: 12px;">
                         <option value="Goldilocks">🌟 Goldilocks - Ideale Bedingungen</option>
                         <option value="Reflation">🚀 Reflation - Wirtschaftswachstum</option>
                         <option value="Inflation">🔥 Inflation - Steigende Preise</option>
@@ -690,6 +756,12 @@
                         <option value="RiskOn">📈 Risk On - Goldilocks/Reflation</option>
                         <option value="RiskOff">📉 Risk Off - Inflation/Deflation</option>
                     </select>
+
+                    <button type="button" onclick="addSnapshot()" class="btn"
+                            style="background: linear-gradient(135deg, #b8860b 0%, #daa520 100%); color: white; border: none; padding: 10px 18px; font-weight: 600; border-radius: 8px; margin-bottom: 8px; cursor: pointer;">
+                        📝 Snapshot speichern
+                    </button>
+                    <div id="snapshot-feedback" style="margin-bottom: 25px; min-height: 22px;"></div>
                     
                     <!-- Risk Shield - jetzt hier oben -->
                     <div id="risk-shield" class="risk-shield" style="display: none; margin-bottom: 20px;">
@@ -764,6 +836,35 @@
                 </table>
             </div>
         </div>
+
+        <!-- Historie der gespeicherten Snapshots -->
+        <div class="content-card" style="margin-top: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 15px;">
+                <h4 style="margin: 0;">🗂️ Verlauf gespeicherter Snapshots</h4>
+                <button type="button" onclick="clearHistory()" class="btn"
+                        style="background: #dc2626; color: white; border: none; padding: 8px 14px; font-weight: 600; border-radius: 8px; cursor: pointer;">
+                    🗑 Verlauf löschen
+                </button>
+            </div>
+            <p style="color: #6b7280; margin-bottom: 20px;">
+                Hier siehst du alle Snapshots, die du gespeichert hast. Wird lokal in deinem Browser auf diesem Gerät gespeichert.
+            </p>
+            <div id="history-empty" style="color: #6b7280; font-style: italic; padding: 12px 0;">Noch keine Snapshots gespeichert.</div>
+            <div class="table-responsive">
+                <table class="table table-hover" id="history-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Datum / Zeit</th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Regime</th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Portfolio (mit Bitcoin)</th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px;">Portfolio (ohne Bitcoin)</th>
+                            <th style="background: linear-gradient(135deg, #1a1a1a 0%, #b8860b 100%); color: white; border: none; padding: 15px; text-align: center;">Aktion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -774,6 +875,132 @@
             gold: 30,
             bitcoin: 10
         };
+
+        // Portfolio Management ohne Bitcoin
+        let portfolioDataNoBtc = {
+            cash: 10,
+            sp500: 60,
+            gold: 30
+        };
+
+        // === Persistenz (localStorage) ===
+        const STATE_KEY = 'marktampel_state';
+        const HISTORY_KEY = 'marktampel_history';
+
+        function saveState() {
+            try {
+                const state = {
+                    regime: document.getElementById('regime-select').value,
+                    portfolioData: { ...portfolioData },
+                    portfolioDataNoBtc: { ...portfolioDataNoBtc }
+                };
+                localStorage.setItem(STATE_KEY, JSON.stringify(state));
+            } catch (e) { /* localStorage nicht verfügbar */ }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STATE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        // === Historie ===
+        function getHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+
+        function setHistory(arr) {
+            try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) {}
+        }
+
+        function addSnapshot() {
+            try {
+                const hist = getHistory();
+                const entry = {
+                    timestamp: new Date().toISOString(),
+                    regime: document.getElementById('regime-select').value,
+                    p1: { ...portfolioData },
+                    p2: { ...portfolioDataNoBtc }
+                };
+                hist.unshift(entry);
+                setHistory(hist);
+                renderHistory();
+
+                // Visuelles Feedback
+                const fb = document.getElementById('snapshot-feedback');
+                if (fb) {
+                    const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    fb.innerHTML = `<span style="color: #059669; font-weight: 600;">✅ Snapshot gespeichert (${time}). Eintrag #${hist.length} ist jetzt unten in der Verlaufstabelle.</span>`;
+                    setTimeout(() => { if (fb) fb.innerHTML = ''; }, 6000);
+                }
+
+                // Sanft zur Historie scrollen, damit der Eintrag sichtbar ist
+                const histTable = document.getElementById('history-table');
+                if (histTable) {
+                    histTable.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            } catch (err) {
+                const fb = document.getElementById('snapshot-feedback');
+                if (fb) fb.innerHTML = `<span style="color: #b91c1c; font-weight: 600;">❌ Konnte nicht speichern: ${err.message}</span>`;
+                console.error('addSnapshot failed', err);
+            }
+        }
+
+        function deleteHistoryEntry(idx) {
+            const hist = getHistory();
+            hist.splice(idx, 1);
+            setHistory(hist);
+            renderHistory();
+        }
+
+        function clearHistory() {
+            if (!confirm('Verlauf wirklich komplett löschen?')) return;
+            setHistory([]);
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const hist = getHistory();
+            const tbody = document.getElementById('history-table-body');
+            const empty = document.getElementById('history-empty');
+            const table = document.getElementById('history-table');
+            if (!tbody) return;
+
+            if (hist.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                table.style.display = 'none';
+                return;
+            }
+
+            empty.style.display = 'none';
+            table.style.display = '';
+            tbody.innerHTML = hist.map((e, i) => {
+                const d = new Date(e.timestamp);
+                const dateStr = d.toLocaleString('de-DE', {
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit'
+                });
+                const p1 = e.p1, p2 = e.p2;
+                return `
+                    <tr>
+                        <td>${dateStr}</td>
+                        <td><strong>${e.regime}</strong></td>
+                        <td>Cash ${p1.cash}% &middot; S&amp;P ${p1.sp500}% &middot; Gold ${p1.gold}% &middot; BTC ${p1.bitcoin}%</td>
+                        <td>Cash ${p2.cash}% &middot; S&amp;P ${p2.sp500}% &middot; Gold ${p2.gold}%</td>
+                        <td style="text-align: center;">
+                            <button type="button" onclick="deleteHistoryEntry(${i})"
+                                    style="background: #dc2626; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer;"
+                                    title="Eintrag löschen">🗑</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
 
         // Sector Performance Data (% of Cumulative Performance by Market Regime)
         const sectorPerformanceData = {
@@ -849,39 +1076,90 @@
         };
 
         // Empfohlene Portfolio-Allokation pro Regime
+        // Cash wird automatisch berechnet (100 - sp500 - gold - bitcoin)
         const regimeAllocations = {
-            "Goldilocks": { cash: 0, sp500: 60, gold: 30, bitcoin: 10 },
-            "Reflation": { cash: 5, sp500: 60, gold: 30, bitcoin: 5 },
-            "Inflation": { cash: 30, sp500: 30, gold: 35, bitcoin: 5 },
-            "Deflation": { cash: 55, sp500: 15, gold: 30, bitcoin: 0 },
-            "RiskOn": { cash: 0, sp500: 60, gold: 30, bitcoin: 10 },
-            "RiskOff": { cash: 50, sp500: 20, gold: 30, bitcoin: 0 }
+            "Goldilocks": { sp500: 60, gold: 30, bitcoin: 10 },
+            "Reflation":  { sp500: 60, gold: 30, bitcoin: 5  },
+            "Inflation":  { sp500: 30, gold: 0,  bitcoin: 0  },
+            "Deflation":  { sp500: 30, gold: 0,  bitcoin: 0  },
+            "RiskOn":     { sp500: 60, gold: 30, bitcoin: 10 },
+            "RiskOff":    { sp500: 20, gold: 30, bitcoin: 0  }
         };
 
 
-        function updatePortfolio() {
-            // Get current values
-            portfolioData.cash = parseInt(document.getElementById('cash').value);
-            portfolioData.sp500 = parseInt(document.getElementById('sp500').value);
-            portfolioData.gold = parseInt(document.getElementById('gold').value);
-            portfolioData.bitcoin = parseInt(document.getElementById('bitcoin').value);
-            
-            // Update display values
-            document.getElementById('cash-value').textContent = portfolioData.cash + '%';
-            document.getElementById('sp500-value').textContent = portfolioData.sp500 + '%';
-            document.getElementById('gold-value').textContent = portfolioData.gold + '%';
-            document.getElementById('bitcoin-value').textContent = portfolioData.bitcoin + '%';
-            
-            // Check total
-            const total = portfolioData.cash + portfolioData.sp500 + portfolioData.gold + portfolioData.bitcoin;
-            const alertDiv = document.getElementById('portfolio-alert');
-            
-            if (total !== 100) {
-                alertDiv.innerHTML = `<div class="alert alert-error">Total must equal 100%. Current: ${total}%</div>`;
-            } else {
-                alertDiv.innerHTML = `<div class="alert alert-success">✅ Portfolio balanced!</div>`;
-                updateChart();
+        function updatePortfolio(changedId) {
+            // Werte einlesen
+            let sp500 = parseInt(document.getElementById('sp500').value);
+            let gold = parseInt(document.getElementById('gold').value);
+            let bitcoin = parseInt(document.getElementById('bitcoin').value);
+
+            // Clamping: Wenn Summe > 100, den zuletzt geänderten Slider zurückbegrenzen
+            let sumOthers = sp500 + gold + bitcoin;
+            if (sumOthers > 100) {
+                if (changedId === 'sp500') {
+                    sp500 = Math.max(0, 100 - gold - bitcoin);
+                    document.getElementById('sp500').value = sp500;
+                } else if (changedId === 'gold') {
+                    gold = Math.max(0, 100 - sp500 - bitcoin);
+                    document.getElementById('gold').value = gold;
+                } else if (changedId === 'bitcoin') {
+                    bitcoin = Math.max(0, 100 - sp500 - gold);
+                    document.getElementById('bitcoin').value = bitcoin;
+                }
+                sumOthers = sp500 + gold + bitcoin;
             }
+
+            const cash = 100 - sumOthers;
+
+            portfolioData.cash = cash;
+            portfolioData.sp500 = sp500;
+            portfolioData.gold = gold;
+            portfolioData.bitcoin = bitcoin;
+
+            // Slider + Anzeige aktualisieren
+            document.getElementById('cash').value = cash;
+            document.getElementById('cash-value').textContent = cash + '%';
+            document.getElementById('sp500-value').textContent = sp500 + '%';
+            document.getElementById('gold-value').textContent = gold + '%';
+            document.getElementById('bitcoin-value').textContent = bitcoin + '%';
+
+            document.getElementById('portfolio-alert').innerHTML = '';
+
+            updateChart();
+            saveState();
+        }
+
+        function updatePortfolioNoBtc(changedId) {
+            let sp500 = parseInt(document.getElementById('sp500-nb').value);
+            let gold = parseInt(document.getElementById('gold-nb').value);
+
+            let sumOthers = sp500 + gold;
+            if (sumOthers > 100) {
+                if (changedId === 'sp500-nb') {
+                    sp500 = Math.max(0, 100 - gold);
+                    document.getElementById('sp500-nb').value = sp500;
+                } else if (changedId === 'gold-nb') {
+                    gold = Math.max(0, 100 - sp500);
+                    document.getElementById('gold-nb').value = gold;
+                }
+                sumOthers = sp500 + gold;
+            }
+
+            const cash = 100 - sumOthers;
+
+            portfolioDataNoBtc.cash = cash;
+            portfolioDataNoBtc.sp500 = sp500;
+            portfolioDataNoBtc.gold = gold;
+
+            document.getElementById('cash-nb').value = cash;
+            document.getElementById('cash-nb-value').textContent = cash + '%';
+            document.getElementById('sp500-nb-value').textContent = sp500 + '%';
+            document.getElementById('gold-nb-value').textContent = gold + '%';
+
+            document.getElementById('portfolio-alert-nb').innerHTML = '';
+
+            updateChartNoBtc();
+            saveState();
         }
 
         function updateChart() {
@@ -934,15 +1212,65 @@
             Plotly.newPlot('portfolio-chart', data, layout, config);
         }
 
-        function updateRegimeAnalysis() {
+        function updateChartNoBtc() {
+            const data = [{
+                values: [portfolioDataNoBtc.cash, portfolioDataNoBtc.sp500, portfolioDataNoBtc.gold],
+                labels: ['Cash', 'S&P 500', 'Gold'],
+                type: 'pie',
+                marker: {
+                    colors: ['#94a3b8', '#10b981', '#f59e0b']
+                },
+                textinfo: 'label+percent',
+                textposition: 'outside',
+                textfont: {
+                    size: 14,
+                    family: 'Inter'
+                }
+            }];
+
+            const layout = {
+                title: {
+                    text: 'Portfolio Allocation',
+                    font: {
+                        size: 18,
+                        family: 'Inter',
+                        color: '#1a1a1a',
+                        weight: 600
+                    }
+                },
+                font: {
+                    size: 14,
+                    family: 'Inter'
+                },
+                showlegend: true,
+                legend: {
+                    orientation: "v",
+                    x: 1,
+                    y: 1,
+                    font: { family: 'Inter' }
+                },
+                margin: { t: 50, b: 50, l: 50, r: 120 },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: false
+            };
+
+            Plotly.newPlot('portfolio-chart-nb', data, layout, config);
+        }
+
+        function updateRegimeAnalysis(applyAllocation = true) {
             const selectedRegime = document.getElementById('regime-select').value;
             const regimeTitle = document.getElementById('regime-title');
             const regimeIndicators = document.getElementById('regime-indicators');
-            
+
             regimeTitle.textContent = `🎯 ${selectedRegime} Regime Analysis`;
-            
+
             const currentRegime = regimeData[selectedRegime] || regimeData["Goldilocks"];
-            
+
             let html = '';
             Object.entries(currentRegime).forEach(([category, data]) => {
                 const statusClass = `regime-${data.status}`;
@@ -955,45 +1283,71 @@
                     </div>
                 `;
             });
-            
+
             regimeIndicators.innerHTML = html;
-            
-            // Update portfolio allocation based on regime
-            updatePortfolioForRegime(selectedRegime);
-            
+
+            // Empfohlene Allokation NUR setzen, wenn dies durch Dropdown-Änderung getriggert wurde
+            // (nicht beim Page-Load mit wiederhergestelltem Zustand)
+            if (applyAllocation) {
+                updatePortfolioForRegime(selectedRegime);
+            }
+
             // Update Risk Shield
             updateRiskShield(selectedRegime);
-            
+
             // Update sector performance table
             updateSectorTable(selectedRegime);
         }
 
         function updatePortfolioForRegime(regime) {
             const allocation = regimeAllocations[regime] || regimeAllocations["Goldilocks"];
-            
-            // Update slider values
-            document.getElementById('cash').value = allocation.cash;
-            document.getElementById('sp500').value = allocation.sp500;
-            document.getElementById('gold').value = allocation.gold;
-            document.getElementById('bitcoin').value = allocation.bitcoin;
-            
-            // Update portfolio data
-            portfolioData.cash = allocation.cash;
-            portfolioData.sp500 = allocation.sp500;
-            portfolioData.gold = allocation.gold;
-            portfolioData.bitcoin = allocation.bitcoin;
-            
-            // Update display values
-            document.getElementById('cash-value').textContent = allocation.cash + '%';
-            document.getElementById('sp500-value').textContent = allocation.sp500 + '%';
-            document.getElementById('gold-value').textContent = allocation.gold + '%';
-            document.getElementById('bitcoin-value').textContent = allocation.bitcoin + '%';
-            
-            // Update alert and chart
-            const alertDiv = document.getElementById('portfolio-alert');
-            alertDiv.innerHTML = `<div class="alert alert-success">✅ Empfohlene ${regime}-Allokation geladen!</div>`;
-            
+
+            // --- Box 1: mit Bitcoin ---
+            const sp500 = allocation.sp500;
+            const gold = allocation.gold;
+            const bitcoin = allocation.bitcoin;
+            const cash = 100 - sp500 - gold - bitcoin;
+
+            document.getElementById('sp500').value = sp500;
+            document.getElementById('gold').value = gold;
+            document.getElementById('bitcoin').value = bitcoin;
+            document.getElementById('cash').value = cash;
+
+            portfolioData.cash = cash;
+            portfolioData.sp500 = sp500;
+            portfolioData.gold = gold;
+            portfolioData.bitcoin = bitcoin;
+
+            document.getElementById('cash-value').textContent = cash + '%';
+            document.getElementById('sp500-value').textContent = sp500 + '%';
+            document.getElementById('gold-value').textContent = gold + '%';
+            document.getElementById('bitcoin-value').textContent = bitcoin + '%';
+
+            document.getElementById('portfolio-alert').innerHTML =
+                `<div class="alert alert-success">✅ Empfohlene ${regime}-Allokation geladen! Cash: ${cash}%</div>`;
+
             updateChart();
+
+            // --- Box 2: ohne Bitcoin (Bitcoin-Anteil fällt in Cash) ---
+            const cashNb = 100 - sp500 - gold;
+
+            document.getElementById('sp500-nb').value = sp500;
+            document.getElementById('gold-nb').value = gold;
+            document.getElementById('cash-nb').value = cashNb;
+
+            portfolioDataNoBtc.cash = cashNb;
+            portfolioDataNoBtc.sp500 = sp500;
+            portfolioDataNoBtc.gold = gold;
+
+            document.getElementById('cash-nb-value').textContent = cashNb + '%';
+            document.getElementById('sp500-nb-value').textContent = sp500 + '%';
+            document.getElementById('gold-nb-value').textContent = gold + '%';
+
+            document.getElementById('portfolio-alert-nb').innerHTML =
+                `<div class="alert alert-success">✅ Empfohlene ${regime}-Allokation geladen! Cash: ${cashNb}%</div>`;
+
+            updateChartNoBtc();
+            saveState();
         }
 
         function updateRiskShield(selectedRegime) {
@@ -1164,10 +1518,43 @@
 
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
-            updatePortfolio();
-            updateRegimeAnalysis();
-            // Initialize sector table with default regime
-            updateSectorTable('Goldilocks');
+            const saved = loadState();
+            if (saved) {
+                // Regime wiederherstellen
+                if (saved.regime) {
+                    const regimeSelect = document.getElementById('regime-select');
+                    if ([...regimeSelect.options].some(o => o.value === saved.regime)) {
+                        regimeSelect.value = saved.regime;
+                    }
+                }
+                // Portfolio mit BTC wiederherstellen
+                if (saved.portfolioData) {
+                    portfolioData = { ...portfolioData, ...saved.portfolioData };
+                    document.getElementById('sp500').value = portfolioData.sp500;
+                    document.getElementById('gold').value = portfolioData.gold;
+                    document.getElementById('bitcoin').value = portfolioData.bitcoin;
+                }
+                // Portfolio ohne BTC wiederherstellen
+                if (saved.portfolioDataNoBtc) {
+                    portfolioDataNoBtc = { ...portfolioDataNoBtc, ...saved.portfolioDataNoBtc };
+                    document.getElementById('sp500-nb').value = portfolioDataNoBtc.sp500;
+                    document.getElementById('gold-nb').value = portfolioDataNoBtc.gold;
+                }
+                updatePortfolio();
+                updatePortfolioNoBtc();
+                // Regime-Analyse OHNE Slider-Reset (Sliders kommen aus localStorage)
+                updateRegimeAnalysis(false);
+            } else {
+                updatePortfolio();
+                updatePortfolioNoBtc();
+                updateRegimeAnalysis();
+            }
+
+            // Sector table immer anhand des aktuellen Regimes
+            updateSectorTable(document.getElementById('regime-select').value);
+
+            // History rendern
+            renderHistory();
         });
     </script>
 
