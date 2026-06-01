@@ -29,7 +29,12 @@ jobs:
         run: ruff check --select=E9,F63,F7,F82 .
 
       - name: Security scan with bandit
-        # -ll = nur HIGH+MEDIUM Severity in CI bloecken (LOW informativ).
+        # `-ll` filtert auf HIGH+MEDIUM Severity. `|| true` haelt den Step
+        # informativ (blockt CI NICHT) — bekannte Findings stammen aus
+        # Legacy-Files (app_backup_*.py, sync_modules_to_railway.py,
+        # streamlit_integration_template.py) und werden in Phase 2
+        # adressiert; danach kann `|| true` entfernt werden.
+        # Siehe DEPRECATED.md + Plan-Phase 2.
         run: bandit -r . -ll --exclude ./tests,./flask-env,./flask-env-new || true
 
       - name: Run pytest
