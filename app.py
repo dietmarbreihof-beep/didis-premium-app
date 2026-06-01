@@ -97,6 +97,24 @@ app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', 'norep
 mail = Mail(app)
 print(f"📧 Flask-Mail konfiguriert (Server: {app.config['MAIL_SERVER']})")
 
+
+# === ERROR-RESPONSE HARDENING (PR 1.6) ===
+
+def safe_error_message(e, fallback='Ein Fehler ist aufgetreten.'):
+    """Production-sichere Fehlermeldung fuer API-Responses.
+
+    Production: nur fallback-Text (kein Leak von Stack-/Exception-Details).
+    Dev/Testing: fallback + Exception-Type + str(e) fuer Debugging.
+
+    Loggt in beiden Faellen die volle Exception zentral via
+    app.logger.exception, damit Server-seitige Diagnose erhalten bleibt.
+    """
+    app.logger.exception("API error caught: %s", fallback)
+    if is_production:
+        return fallback
+    return f"{fallback} ({type(e).__name__}: {e})"
+
+
 # Analytics-Modell direkt definieren (für korrekte db-Instanz)
 class VisitorAnalytics(db.Model):
     """Tracking für Besucher-Analytics mit IP-basierter Deduplizierung"""
@@ -927,7 +945,7 @@ def health_check():
     except Exception as e:
         return jsonify({
             'status': 'unhealthy',
-            'error': str(e),
+            'error': safe_error_message(e),
             'timestamp': datetime.utcnow().isoformat()
         }), 500
 
@@ -975,7 +993,7 @@ def init_database_route():
     except Exception as e:
         db.session.rollback()
         return jsonify({
-            'error': str(e)
+            'error': safe_error_message(e)
         }), 500
 
 @app.route('/')
@@ -1409,7 +1427,7 @@ def stripe_webhook():
         print(f"❌ Webhook-Fehler: {e}")
         import traceback
         traceback.print_exc()
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': safe_error_message(e)}), 400
 
 @app.route('/account/change-password', methods=['GET', 'POST'])
 @login_required
@@ -3999,7 +4017,7 @@ def toggle_lead_magnet(module_id):
         db.session.commit()
         return jsonify({'success': True, 'is_lead_magnet': module.is_lead_magnet})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/toggle-published/<int:module_id>')
 def toggle_published(module_id):
@@ -4013,7 +4031,7 @@ def toggle_published(module_id):
         db.session.commit()
         return jsonify({'success': True, 'is_published': module.is_published})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/update-sort-order', methods=['POST'])
 def update_sort_order():
@@ -4043,7 +4061,7 @@ def update_sort_order():
         db.session.commit()
         return jsonify({'success': True})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/toggle-category/<int:category_id>')
 def toggle_category(category_id):
@@ -4057,7 +4075,7 @@ def toggle_category(category_id):
         db.session.commit()
         return jsonify({'success': True, 'is_active': category.is_active})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/toggle-subcategory/<int:subcategory_id>')
 def toggle_subcategory(subcategory_id):
@@ -4071,7 +4089,7 @@ def toggle_subcategory(subcategory_id):
         db.session.commit()
         return jsonify({'success': True, 'is_active': subcategory.is_active})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/delete-item', methods=['POST'])
 @csrf.exempt  # CSRF-Exemption für AJAX-Requests
@@ -4152,7 +4170,7 @@ def delete_item():
     except Exception as e:
         db.session.rollback()
         print(f"[DELETE] ❌ Fehler: {str(e)}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        return jsonify({'success': False, 'error': safe_error_message(e)}), 500
 
 @app.route('/admin/bulk-action', methods=['POST'])
 def bulk_action():
@@ -4189,7 +4207,7 @@ def bulk_action():
         db.session.commit()
         return jsonify({'success': True, 'message': f'{len(item_ids)} Items aktualisiert'})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/menu-structure')
 def admin_menu_structure():
@@ -4399,7 +4417,7 @@ def get_all_categories():
             ]
         })
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/move-module/<int:module_id>', methods=['POST'])
 def move_module(module_id):
@@ -4451,7 +4469,7 @@ def move_module(module_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/update-marktampel')
 def update_marktampel_module():
@@ -5152,7 +5170,7 @@ def export_structure():
         return jsonify({'success': True, 'structure': structure})
         
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 # === API ENDPOINTS ===
 
@@ -6463,7 +6481,7 @@ def admin_toggle_category_status(category_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/toggle-subcategory-status/<int:subcategory_id>', methods=['POST'])
 def admin_toggle_subcategory_status(subcategory_id):
@@ -6483,7 +6501,7 @@ def admin_toggle_subcategory_status(subcategory_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/delete-category/<int:category_id>', methods=['POST', 'DELETE'])
 @csrf.exempt  # CSRF-Exemption für AJAX-Requests
@@ -6516,7 +6534,7 @@ def admin_delete_category(category_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/delete-subcategory/<int:subcategory_id>', methods=['POST', 'DELETE'])
 @csrf.exempt  # CSRF-Exemption für AJAX-Requests
@@ -6543,7 +6561,7 @@ def admin_delete_subcategory(subcategory_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/get-category/<int:category_id>')
 def admin_get_category(category_id):
@@ -6630,7 +6648,7 @@ def admin_change_module_subscription():
     except Exception as e:
         db.session.rollback()
         app.logger.error(f"Error changing module subscription: {e}")
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/update-module-title', methods=['POST'])
 @csrf.exempt  # CSRF-Exemption für AJAX-Requests
@@ -6663,7 +6681,7 @@ def admin_update_module_title():
     except Exception as e:
         db.session.rollback()
         app.logger.error(f"Error updating module title: {e}")
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': safe_error_message(e)})
 
 @app.route('/admin/get-module/<int:module_id>')
 def admin_get_module(module_id):
@@ -6785,11 +6803,11 @@ def admin_delete_module(module_id):
         except Exception as e:
             db.session.rollback()
             print(f"[DELETE] ❌ Fehler beim Löschen: {str(e)}")
-            return jsonify({'success': False, 'error': f'Fehler beim Löschen: {str(e)}'}), 500
+            return jsonify({'success': False, 'error': safe_error_message(e, 'Fehler beim Löschen.')}), 500
         
     except Exception as e:
         print(f"[DELETE] ❌ Unbekannter Fehler: {str(e)}")
-        return jsonify({'success': False, 'error': f'Unbekannter Fehler: {str(e)}'}), 500
+        return jsonify({'success': False, 'error': safe_error_message(e, 'Unbekannter Fehler.')}), 500
 
 @app.route('/admin/update-module-sort-order', methods=['POST'])
 def admin_update_module_sort_order():
@@ -6820,7 +6838,7 @@ def admin_update_module_sort_order():
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': f'Fehler beim Aktualisieren der Sortierung: {str(e)}'})
+        return jsonify({'success': False, 'error': safe_error_message(e, 'Fehler beim Aktualisieren der Sortierung.')})
 
 # === ANALYTICS DASHBOARD ===
 
@@ -7059,7 +7077,7 @@ def admin_analytics_api():
         return jsonify(data)
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': safe_error_message(e)}), 500
 
 # === ADMIN: MODUL-FREISCHALTUNG ===
 
