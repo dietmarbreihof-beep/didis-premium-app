@@ -1318,12 +1318,18 @@ def reset_password(token):
             # Passwort ändern
             user = verification_token.user
             user.set_password(password)
-            
+
             # Token als verwendet markieren
             verification_token.used_at = datetime.utcnow()
-            
+
             db.session.commit()
-            
+
+            # Session invalidieren (OWASP Session-Rotation, PR 1.4):
+            # entwertet alle in dieser Browser-Sitzung gespeicherten Daten.
+            # Multi-Session-Invalidation ueber andere Browser benoetigt
+            # serverseitiges Session-Storage (Phase 5: Redis-Entscheidung).
+            session.clear()
+
             flash('Passwort erfolgreich geändert! Du kannst dich jetzt anmelden.', 'success')
             return redirect(url_for('login'))
             
@@ -1461,8 +1467,14 @@ def change_password():
             user.set_password(new_password)
             db.session.commit()
 
-            flash('Passwort erfolgreich geändert!', 'success')
-            return redirect(url_for('home'))
+            # Session invalidieren (OWASP Session-Rotation, PR 1.4):
+            # User muss sich mit neuem Passwort neu anmelden — andere
+            # Browser-Sitzungen bleiben aktiv, bis serverseitiges
+            # Session-Storage existiert (Phase 5 Redis-Decision).
+            session.clear()
+
+            flash('Passwort erfolgreich geändert! Bitte melde dich mit dem neuen Passwort neu an.', 'success')
+            return redirect(url_for('login'))
 
         except Exception as e:
             db.session.rollback()
