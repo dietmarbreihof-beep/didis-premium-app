@@ -97,6 +97,69 @@ app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', 'norep
 mail = Mail(app)
 print(f"📧 Flask-Mail konfiguriert (Server: {app.config['MAIL_SERVER']})")
 
+
+# === SECURITY-HEADER (PR 1.5) ===
+
+def _build_csp():
+    """Content-Security-Policy mit Allowlist real verwendeter externer Domains.
+
+    `'unsafe-inline'` ist noetig wegen vieler inline-`<style>`/`<script>`-Bloecke
+    in Templates. `'unsafe-eval'` wird vom Tailwind-CDN intern verwendet.
+    Beide sind keine perfekten Werte — Phase 6 (Architektur-Refactor) zieht
+    Templates auf externe Asset-Files um, dann kann CSP strikter werden.
+
+    Beim Hinzufuegen einer neuen externen Quelle in Templates: hier ergaenzen,
+    sonst bricht der Browser-Asset-Load.
+    """
+    return (
+        "default-src 'self'; "
+        "base-uri 'self'; "
+        "object-src 'none'; "
+        "frame-ancestors 'self'; "
+        "img-src 'self' data: https:; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "style-src 'self' 'unsafe-inline' "
+        "https://fonts.googleapis.com "
+        "https://cdn.jsdelivr.net "
+        "https://cdnjs.cloudflare.com "
+        "https://cdn.tailwindcss.com; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
+        "https://cdn.jsdelivr.net "
+        "https://cdnjs.cloudflare.com "
+        "https://cdn.plot.ly "
+        "https://cdn.tailwindcss.com; "
+        "frame-src 'self' "
+        "https://www.youtube.com "
+        "https://youtu.be "
+        "https://www.tradingview.com "
+        "https://didis-charts.com "
+        "https://didis-trading-club.streamlit.app; "
+        "connect-src 'self' "
+        "https://didis-charts.com "
+        "https://didis-trading-club.streamlit.app"
+    )
+
+
+@app.after_request
+def set_security_headers(response):
+    """Setzt OWASP-konforme Security-Header auf jeder Response.
+
+    `setdefault` schuetzt einzelne Routen, die bewusst andere Header setzen
+    (z.B. Embed-Endpoints, die ein anderes X-Frame-Options brauchen).
+    """
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.setdefault('Content-Security-Policy', _build_csp())
+    if is_production:
+        # HSTS nur in Prod — Dev laeuft ueber http://localhost.
+        response.headers.setdefault(
+            'Strict-Transport-Security',
+            'max-age=31536000; includeSubDomains',
+        )
+    return response
+
+
 # Analytics-Modell direkt definieren (für korrekte db-Instanz)
 class VisitorAnalytics(db.Model):
     """Tracking für Besucher-Analytics mit IP-basierter Deduplizierung"""
