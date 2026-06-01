@@ -1,4 +1,36 @@
-# database.py - Database Models für Didis Trading Academy
+# database.py - LEGACY Models (DEPRECATED)
+#
+# WARNUNG: Diese Datei ist **NICHT** aktiv. Die hier definierte
+# SQLAlchemy-Instanz `db` wird in der laufenden App nie `init_app(flask_app)`
+# zugewiesen — sie ist eine zweite, lose Instanz neben der echten in app.py.
+#
+# Die echten, aktiven Models leben in `app.py` (User, VisitorAnalytics,
+# LearningModule, ModuleCategory als Tabelle, EmailVerificationToken,
+# AdminAuditLog, UserModuleUnlock, ModuleProgress, ...).
+#
+# Schema-Abweichungen gegenueber app.py (Beispiele):
+# - `User.subscription_type` ist hier per Relationship via `Subscription`-Tabelle,
+#   in app.py direkt als Enum-Column.
+# - `SubscriptionType`-Enum fehlt hier `ELITE_PRO`.
+# - `ModuleCategory` ist hier ein Enum, in app.py eine Tabelle (`module_categories`).
+# - `User.subscription_started_at` (JSON-Column fuer Daily-Module-Unlock) fehlt hier.
+#
+# **NICHT importieren** in neuem Production-Code. Bestehende Importe
+# (analytics_middleware.py, einige migrations/*.py) sind selbst Legacy und
+# werden in Phase 2 nach `legacy_migrations/` verschoben.
+#
+# Status: Cleanup geplant in Phase 6 (Architektur-Refactor). Siehe DEPRECATED.md.
+
+import warnings
+
+warnings.warn(
+    "database.py ist DEPRECATED: enthaelt veraltetes Schema, das nicht mit "
+    "der aktiven SQLAlchemy-Instanz in app.py verbunden ist. Importiere "
+    "Models stattdessen aus app.py. Siehe DEPRECATED.md.",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash

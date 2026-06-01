@@ -21,13 +21,32 @@ Pfad | Status | Anmerkung
 → Entfernen geplant in Phase 6 (Architektur-Refactor), wenn Blueprints stehen
 und die alten Routen nirgends mehr referenziert sind.
 
-## Dead-Code in `database.py`
+## Dead-Code in `database.py` + `analytics_middleware.py`
 
-Die gesamte Datei ist effektiv tot — `db = SQLAlchemy()` instanziert eine
-zweite Engine, die nirgends `init_app` erhält. Alle Models darin
-(`User`, `Subscription`, `Module`, `ModuleAccess`, `VisitorAnalytics`) werden
-in `app.py` neu definiert. Phase 1 (PR 1.2) wird die Models konsolidieren —
-bis dahin bleibt `database.py` als Read-Reference.
+`database.py` instanziert ein zweites `SQLAlchemy()`, das nirgends `init_app`
+erhaelt — die echte Instanz lebt in `app.py:83`. Die Models in `database.py`
+beschreiben zusaetzlich ein **veraltetes Schema** (z.B. `ModuleCategory` als
+Enum statt Tabelle, fehlendes `ELITE_PRO`, fehlendes
+`User.subscription_started_at`-JSON-Feld). Eine 1:1-Konsolidierung wuerde
+Schema brechen.
+
+`analytics_middleware.py` importiert aus `database.py`, wird aber in `app.py`
+nirgends registriert. Die aktive Tracking-Logik ist `app.py:track_visitor()`.
+
+**Status nach PR 1.2** (`fix/dedupe-models`):
+- Beide Files loesen beim Import `DeprecationWarning` aus.
+- Modul-Docstrings dokumentieren Schema-Abweichungen und korrekte Quelle.
+- Regression-Test `tests/test_legacy_db_module.py`:
+  - `database.db is not app.db` (Instanz-Trennung garantiert).
+  - Source-Scan blockt neue `from database import ...`-Imports ausserhalb
+    der Allowlist.
+
+**Phase 6** entfernt beide Files, sobald `app.py` in Blueprints aufgeteilt ist.
+
+Bestehende Importer (in Allowlist):
+- `analytics_middleware.py` (selbst Legacy)
+- `migrate_analytics.py` (einmaliges Migrationsscript)
+- `migrations/register_trading_mit_risiko.py` (alte Modul-Registrierung)
 
 ## Ungenutzte DB-Spalten
 

@@ -1,4 +1,26 @@
-# analytics_middleware.py - Visitor Analytics Middleware
+# analytics_middleware.py - LEGACY Visitor Analytics Middleware (DEPRECATED)
+#
+# WARNUNG: Diese Datei ist **NICHT** aktiv. Sie importiert aus `database.py`
+# (selbst DEPRECATED — nicht mit Flask-App verbunden) und wird in `app.py`
+# nirgends instanziiert oder registriert.
+#
+# Die aktive Tracking-Logik lebt in `app.py:track_visitor()` (registriert via
+# `app.before_request`) und nutzt die echte `VisitorAnalytics`-Klasse aus
+# `app.py`.
+#
+# **NICHT importieren** in neuem Code. Cleanup geplant in Phase 6.
+# Siehe DEPRECATED.md.
+
+import warnings
+
+warnings.warn(
+    "analytics_middleware.py ist DEPRECATED: nicht in app.py registriert, "
+    "importiert aus dem ebenfalls deprecated database.py. Die aktive "
+    "Tracking-Logik ist app.py:track_visitor(). Siehe DEPRECATED.md.",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 from flask import request, session, g
 from datetime import datetime
 from database import db, VisitorAnalytics
