@@ -9,43 +9,18 @@ import sys
 import os
 
 def run_all_migrations():
-    """Führt alle Migrationen aus"""
+    """Stub: keine Migrationen konfiguriert.
+
+    Frueher gab es hier eine for-Schleife ueber eine `migrations`-Liste,
+    die jedoch nie befuellt wurde — der Code stand hinter einem unconditional
+    `return True` und war damit dead. Ruff F821 hat das in CI sichtbar gemacht.
+    Entfernt im Rahmen von Phase 1 (CI-Blocker). Echte Migrations kommen
+    in Phase 2 via Alembic.
+    """
     print("=" * 60)
     print("INFO: Keine automatischen Migrationen konfiguriert")
     print("Nutze /admin/auto-register-modules zum Registrieren neuer Module")
     print("=" * 60)
-    
-    # Keine Migrations mehr - zu riskant
-    # Alles wird manuell über /admin/auto-register-modules registriert
-    return True
-    
-    failed = []
-    succeeded = []
-    
-    for name, migration_func in migrations:
-        print(f"\n>>> Migration: {name}")
-        try:
-            result = migration_func()
-            if result:
-                succeeded.append(name)
-                print(f"[OK] {name} erfolgreich")
-            else:
-                failed.append(name)
-                print(f"[ERROR] {name} fehlgeschlagen")
-        except Exception as e:
-            failed.append(name)
-            print(f"[ERROR] {name} fehlgeschlagen: {e}")
-    
-    print("\n" + "=" * 60)
-    print(f"Migrations abgeschlossen: {len(succeeded)} erfolgreich, {len(failed)} fehlgeschlagen")
-    print("=" * 60)
-    
-    if failed:
-        print("\nFehlgeschlagene Migrationen:")
-        for name in failed:
-            print(f"  - {name}")
-        return False
-    
     return True
 
 if __name__ == '__main__':
