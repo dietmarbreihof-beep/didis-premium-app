@@ -51,3 +51,45 @@ def test_session_cookie_is_httponly(client, free_user):
     # daher Header-Inspection auf Set-Cookie.
     # Da bei Test-Client kein Set-Cookie zur Verfuegung steht, pruefen wir Config.
     assert flask_app.config.get('SESSION_COOKIE_HTTPONLY') is True
+
+
+# ---------- Security-Header (PR 1.5) ----------
+
+def test_security_headers_baseline(client):
+    """OWASP-Basis-Header muessen auf jeder Response gesetzt sein."""
+    r = client.get('/', follow_redirects=False)
+    assert r.headers.get('X-Content-Type-Options') == 'nosniff'
+    assert r.headers.get('X-Frame-Options') == 'SAMEORIGIN'
+    assert r.headers.get('Referrer-Policy') == 'strict-origin-when-cross-origin'
+
+
+def test_csp_header_contains_self_default(client):
+    """CSP-Header muss gesetzt sein und default-src 'self' enthalten."""
+    r = client.get('/', follow_redirects=False)
+    csp = r.headers.get('Content-Security-Policy', '')
+    assert csp, "CSP-Header fehlt"
+    assert "default-src 'self'" in csp
+    assert "frame-ancestors 'self'" in csp
+    assert "object-src 'none'" in csp
+
+
+def test_csp_allows_known_cdns(client):
+    """CSP-Whitelist deckt Real-World-Domains ab (Tailwind, jsdelivr, fonts)."""
+    r = client.get('/', follow_redirects=False)
+    csp = r.headers.get('Content-Security-Policy', '')
+    # Stichproben — keine vollstaendige Coverage, nur Sentinels
+    for needle in [
+        'https://fonts.googleapis.com',
+        'https://cdn.jsdelivr.net',
+        'https://cdn.tailwindcss.com',
+        'https://www.youtube.com',
+    ]:
+        assert needle in csp, f"CSP fehlt {needle}"
+
+
+def test_hsts_only_in_production(client):
+    """HSTS darf in Testing/Development NICHT gesetzt sein (cp1252-Console-Crash
+    + Browser merken sich HSTS auch fuer Dev-Hosts)."""
+    r = client.get('/', follow_redirects=False)
+    # Testing-Env: kein HSTS
+    assert 'Strict-Transport-Security' not in r.headers
