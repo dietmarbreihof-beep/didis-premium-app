@@ -1,0 +1,14 @@
+# Development & Test Dependencies
+# Install: pip install -r requirements-dev.txt
+# Production-Requirements: requirements.txt
+
+-r requirements.txt
+
+# Test Framework
+pytest>=8.0.0
+pytest-flask>=1.3.0
+pytest-cov>=4.1.0
+
+# Linting & Security
+ruff>=0.4.0
+bandit>=1.7.0
