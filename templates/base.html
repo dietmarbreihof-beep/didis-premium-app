@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {# CSRF-Token fuer AJAX/JSON-Endpoints (PR 1.7): wird von templates/admin/modules.html
+       und @require_csrf_header-Routes konsumiert. #}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}Didis Premium Trading Academy{% endblock %}</title>
     <style>
         :root {

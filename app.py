@@ -1,7 +1,8 @@
 # app.py - Didis Premium Trading Academy mit Menüsystem
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, validate_csrf
+import functools
 import os
 import enum
 import secrets
@@ -96,6 +97,35 @@ app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', 'norep
 
 mail = Mail(app)
 print(f"📧 Flask-Mail konfiguriert (Server: {app.config['MAIL_SERVER']})")
+
+
+# === CSRF-HEADER FUER ADMIN-JSON-APIs (PR 1.7) ===
+
+def require_csrf_header(f):
+    """Verlangt validen X-CSRFToken-Header fuer JSON-API-Endpunkte.
+
+    Komplementaer zu @csrf.exempt: Form-CSRF von Flask-WTF greift fuer
+    JSON-Requests nicht (Token ist nicht im Body). Dieser Decorator
+    prueft den Header explizit, gibt JSON-403 statt HTML-400 zurueck.
+
+    Frontend muss den Token aus <meta name="csrf-token">-Tag (in base.html)
+    auslesen und als 'X-CSRFToken'- oder 'X-CSRF-Token'-Header mitsenden.
+
+    Setup-Hinweis: WTF_CSRF_ENABLED muss aktiv sein, damit validate_csrf
+    den signierten Token verifiziert. In Tests ist es per default off —
+    Tests setzen es punktuell, siehe tests/test_security.py.
+    """
+    @functools.wraps(f)
+    def decorated(*args, **kwargs):
+        token = request.headers.get('X-CSRFToken') or request.headers.get('X-CSRF-Token')
+        try:
+            validate_csrf(token)
+        except Exception as e:
+            app.logger.warning("CSRF header validation failed on %s: %s", request.path, e)
+            return jsonify({'success': False, 'error': 'CSRF-Token ungueltig oder fehlt.'}), 403
+        return f(*args, **kwargs)
+    return decorated
+
 
 # Analytics-Modell direkt definieren (für korrekte db-Instanz)
 class VisitorAnalytics(db.Model):
@@ -4074,7 +4104,8 @@ def toggle_subcategory(subcategory_id):
         return jsonify({'success': False, 'error': str(e)})
 
 @app.route('/admin/delete-item', methods=['POST'])
-@csrf.exempt  # CSRF-Exemption für AJAX-Requests
+@csrf.exempt  # Flask-WTF Form-CSRF abgeschaltet (JSON-Body)
+@require_csrf_header  # PR 1.7: dafuer X-CSRFToken-Header verpflichtend
 def delete_item():
     """Lösche ein Item (Kategorie, Unterkategorie oder Modul)"""
     if not session.get('logged_in') or session.get('user', {}).get('username') not in ['admin', 'didi']:
@@ -6486,7 +6517,8 @@ def admin_toggle_subcategory_status(subcategory_id):
         return jsonify({'success': False, 'error': str(e)})
 
 @app.route('/admin/delete-category/<int:category_id>', methods=['POST', 'DELETE'])
-@csrf.exempt  # CSRF-Exemption für AJAX-Requests
+@csrf.exempt  # Flask-WTF Form-CSRF abgeschaltet (JSON-Body)
+@require_csrf_header  # PR 1.7
 def admin_delete_category(category_id):
     """Kategorie löschen"""
     if not session.get('logged_in') or session.get('user', {}).get('username') not in ['admin', 'didi']:
@@ -6519,7 +6551,8 @@ def admin_delete_category(category_id):
         return jsonify({'success': False, 'error': str(e)})
 
 @app.route('/admin/delete-subcategory/<int:subcategory_id>', methods=['POST', 'DELETE'])
-@csrf.exempt  # CSRF-Exemption für AJAX-Requests
+@csrf.exempt  # Flask-WTF Form-CSRF abgeschaltet (JSON-Body)
+@require_csrf_header  # PR 1.7
 def admin_delete_subcategory(subcategory_id):
     """Unterkategorie löschen"""
     if not session.get('logged_in') or session.get('user', {}).get('username') not in ['admin', 'didi']:
@@ -6587,7 +6620,8 @@ def admin_get_subcategories(category_id):
     })
 
 @app.route('/admin/change-module-subscription', methods=['POST'])
-@csrf.exempt  # CSRF-Exemption für AJAX-Requests
+@csrf.exempt  # Flask-WTF Form-CSRF abgeschaltet (JSON-Body)
+@require_csrf_header  # PR 1.7
 def admin_change_module_subscription():
     """Modul-Subscription-Level ändern"""
     if not session.get('logged_in') or session.get('user', {}).get('username') not in ['admin', 'didi']:
@@ -6633,7 +6667,8 @@ def admin_change_module_subscription():
         return jsonify({'success': False, 'error': str(e)})
 
 @app.route('/admin/update-module-title', methods=['POST'])
-@csrf.exempt  # CSRF-Exemption für AJAX-Requests
+@csrf.exempt  # Flask-WTF Form-CSRF abgeschaltet (JSON-Body)
+@require_csrf_header  # PR 1.7
 def admin_update_module_title():
     """Modultitel aktualisieren"""
     if not session.get('logged_in') or session.get('user', {}).get('username') not in ['admin', 'didi']:
@@ -6741,7 +6776,8 @@ def admin_move_module():
         return redirect(url_for('admin_modules'))
 
 @app.route('/admin/delete-module/<int:module_id>', methods=['POST', 'DELETE'])
-@csrf.exempt  # CSRF-Exemption für AJAX-Requests
+@csrf.exempt  # Flask-WTF Form-CSRF abgeschaltet (JSON-Body)
+@require_csrf_header  # PR 1.7
 def admin_delete_module(module_id):
     """Modul permanent löschen"""
     # Admin-Zugriff prüfen
