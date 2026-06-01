@@ -1,8 +1,9 @@
 # app.py - Didis Premium Trading Academy mit Menüsystem
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, send_from_directory, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 import os
+import re
 import enum
 import secrets
 from datetime import datetime, timedelta
@@ -143,6 +144,55 @@ class VisitorAnalytics(db.Model):
         }
 
 print("VisitorAnalytics-Modell definiert")
+
+
+# === PATH-TRAVERSAL SANITIZER (PR 1.3) ===
+
+# Erlaubte Extensions fuer /Screenshots/<filename>.
+# Stand 2025-12: templates/Screenshots enthaelt .jpg .png .pdf .txt .mp4 - alle
+# legitim und durch direkte File-Reads servierbar. Erweitern nur, wenn ein
+# neuer Asset-Typ bewusst hinzugefuegt wird.
+_ALLOWED_SCREENSHOT_EXTS = frozenset({
+    '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg',
+    '.pdf', '.txt', '.mp4',
+})
+
+# Whitelist-Pattern fuer module.template_file (Admin-controlled DB-Spalte).
+# Bestehende Templates haben gemischte Casing (Position_Sizing_Kelly.html,
+# Kelly_Simulator.html) und Hyphens (better-volume-lernseite.html), daher
+# A-Z + a-z + 0-9 + _ + -.
+_TEMPLATE_FILENAME_RE = re.compile(r'^[A-Za-z0-9_\-]+\.html$')
+
+
+def safe_screenshot_filename(name):
+    """Validiert /Screenshots/<filename>-Param gegen Path-Traversal.
+
+    Returns sanitized name oder None (= 404 ausloesen).
+    Blockiert: Pfad-Trennzeichen, NUL-Bytes, hidden files, falsche Extensions.
+    """
+    if not name:
+        return None
+    if any(c in name for c in ('/', '\\', '\x00')):
+        return None
+    if name.startswith('.'):
+        return None  # blockt '.', '..', '.htaccess' etc.
+    parts = name.rsplit('.', 1)
+    if len(parts) != 2:
+        return None
+    ext = '.' + parts[1].lower()
+    if ext not in _ALLOWED_SCREENSHOT_EXTS:
+        return None
+    return name
+
+
+def safe_template_filename(name):
+    """Validiert module.template_file vor render_template()/send_from_directory().
+
+    Returns sanitized name oder None (= Fallback auf module_default.html).
+    """
+    if not name:
+        return None
+    return name if _TEMPLATE_FILENAME_RE.match(name) else None
 
 # Analytics-Middleware direkt implementieren
 def track_visitor():
@@ -1706,23 +1756,35 @@ def module_view(slug):
         # Streamlit-Module: Weiterleitung zur Streamlit-App
         return redirect(module.external_url)
     elif module.template_file:
+        # Path-Traversal-Schutz: template_file kommt aus DB (Admin-controlled)
+        # und wird hier vor render_template()/send_from_directory() validiert.
+        safe_tmpl = safe_template_filename(module.template_file)
+        if not safe_tmpl:
+            flash(f'⚠️ Template-Datei "{module.template_file}" ungueltig. Zeige Standard-Vorschau.', 'warning')
+            prev_module, next_module = get_module_navigation(module)
+            return render_template('module_default.html',
+                                 module=module,
+                                 prev_module=prev_module,
+                                 next_module=next_module,
+                                 is_admin=is_admin)
+
         # Prüfe ob es eine standalone HTML-Seite ist (z.B. better-volume-lernseite.html)
         # Diese Seiten haben DOCTYPE und sind komplett eigenständig
-        if module.template_file in ['better-volume-lernseite.html', 'trading_archetypen.html']:
+        if safe_tmpl in ['better-volume-lernseite.html', 'trading_archetypen.html']:
             # Standalone HTML direkt ausliefern ohne Template-Engine
             try:
-                return send_from_directory('templates', module.template_file)
+                return send_from_directory('templates', safe_tmpl)
             except Exception as e:
                 # Fallback: Versuche als reguläres Template
                 print(f"Fehler beim Laden von standalone HTML: {e}")
                 pass
-        
+
         # Bestehende HTML-Templates nutzen (wie magic_line.html)
         # Navigation-Daten ermitteln
         prev_module, next_module = get_module_navigation(module)
-        return render_template(module.template_file, 
-                             module=module, 
-                             prev_module=prev_module, 
+        return render_template(safe_tmpl,
+                             module=module,
+                             prev_module=prev_module,
                              next_module=next_module,
                              is_admin=is_admin)
     else:
@@ -1755,37 +1817,47 @@ def admin_module_preview(module_id):
     if module.content_type == "streamlit" and module.external_url:
         return redirect(module.external_url)
     elif module.template_file:
-        # Prüfe ob Template-Datei existiert
-        template_path = os.path.join(app.root_path, 'templates', module.template_file)
-        if not os.path.exists(template_path):
-            # Template existiert nicht - zeige Fallback mit Hinweis
-            flash(f'⚠️ Template-Datei "{module.template_file}" nicht gefunden. Zeige Standard-Vorschau.', 'warning')
-            return render_template('module_default.html', 
-                                 module=module, 
-                                 prev_module=prev_module, 
+        # Path-Traversal-Schutz vor jedem File-System-Zugriff (PR 1.3).
+        safe_tmpl = safe_template_filename(module.template_file)
+        if not safe_tmpl:
+            flash(f'⚠️ Template-Datei "{module.template_file}" ungueltig. Zeige Standard-Vorschau.', 'warning')
+            return render_template('module_default.html',
+                                 module=module,
+                                 prev_module=prev_module,
                                  next_module=next_module,
                                  is_admin=True)
-        
+
+        # Prüfe ob Template-Datei existiert
+        template_path = os.path.join(app.root_path, 'templates', safe_tmpl)
+        if not os.path.exists(template_path):
+            # Template existiert nicht - zeige Fallback mit Hinweis
+            flash(f'⚠️ Template-Datei "{safe_tmpl}" nicht gefunden. Zeige Standard-Vorschau.', 'warning')
+            return render_template('module_default.html',
+                                 module=module,
+                                 prev_module=prev_module,
+                                 next_module=next_module,
+                                 is_admin=True)
+
         # Prüfe ob es eine standalone HTML-Seite ist
-        if module.template_file in ['better-volume-lernseite.html', 'trading_archetypen.html']:
+        if safe_tmpl in ['better-volume-lernseite.html', 'trading_archetypen.html']:
             try:
-                return send_from_directory('templates', module.template_file)
+                return send_from_directory('templates', safe_tmpl)
             except Exception as e:
                 print(f"Fehler beim Laden von standalone HTML: {e}")
                 pass
-        
+
         try:
-            return render_template(module.template_file, 
-                                 module=module, 
-                                 prev_module=prev_module, 
+            return render_template(safe_tmpl,
+                                 module=module,
+                                 prev_module=prev_module,
                                  next_module=next_module,
                                  is_admin=True)
         except Exception as e:
             # Template-Fehler - zeige Fallback mit Fehlermeldung
-            flash(f'⚠️ Fehler beim Laden des Templates "{module.template_file}": {str(e)}', 'error')
-            return render_template('module_default.html', 
-                                 module=module, 
-                                 prev_module=prev_module, 
+            flash(f'⚠️ Fehler beim Laden des Templates "{safe_tmpl}": {str(e)}', 'error')
+            return render_template('module_default.html',
+                                 module=module,
+                                 prev_module=prev_module,
                                  next_module=next_module,
                                  is_admin=True)
     else:
@@ -2764,8 +2836,15 @@ def bouncy_ball_setup():
 
 @app.route('/Screenshots/<filename>')
 def serve_screenshots(filename):
-    """Serve screenshot files from templates/Screenshots directory"""
-    return send_from_directory('templates/Screenshots', filename)
+    """Serve screenshot files from templates/Screenshots directory.
+
+    Path-Traversal-Schutz: nur Filenames aus Whitelist (Extensions + ohne
+    Pfad-Trennzeichen). Siehe safe_screenshot_filename().
+    """
+    safe = safe_screenshot_filename(filename)
+    if not safe:
+        abort(404)
+    return send_from_directory('templates/Screenshots', safe)
 
 @app.route('/boersencrash-maerz-2025')
 def boersencrash_maerz_2025():
